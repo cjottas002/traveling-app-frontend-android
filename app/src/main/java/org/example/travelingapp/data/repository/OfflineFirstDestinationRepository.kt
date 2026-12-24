@@ -37,6 +37,9 @@ class OfflineFirstDestinationRepository @Inject constructor(
         destinationDao.getById(id)?.toDomain()
 
     override suspend fun getRemoteDestination(id: String): Destination? {
+        val hasPendingChanges = id in syncManager.pendingEntityIds(ENTITY_TYPE)
+        if (hasPendingChanges) return null
+
         val response = api.getDestinationById(bearerToken(), id).body() ?: return null
         return response.data?.takeIf { response.success }?.toDomain()
     }

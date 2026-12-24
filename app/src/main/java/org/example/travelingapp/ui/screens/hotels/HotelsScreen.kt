@@ -182,7 +182,7 @@ private fun HotelRow(hotel: Hotel, onClick: () -> Unit) {
         trailing = {
             Column(horizontalAlignment = Alignment.End) {
                 Text(
-                    text = "€ ${hotel.ratePlan.price.current}",
+                    text = hotel.ratePlan.price.current,
                     style = MaterialTheme.typography.titleMedium.copy(fontFamily = TravelMonoFamily),
                     color = MaterialTheme.colorScheme.onBackground
                 )
@@ -195,7 +195,7 @@ private fun HotelRow(hotel: Hotel, onClick: () -> Unit) {
         }
     ) {
         Text(
-            text = hotel.address.streetAddress,
+            text = hotel.name,
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onBackground
         )
@@ -224,7 +224,7 @@ private fun HotelsContentPreview() {
                         name = "Riad Yasmine",
                         street = "Riad Yasmine",
                         locality = "Marrakech · Medina",
-                        price = "124",
+                        price = "124 €",
                         rating = "4.8"
                     ),
                     previewHotel(
@@ -232,7 +232,7 @@ private fun HotelsContentPreview() {
                         name = "Hotel Sahara View",
                         street = "Hotel Sahara View",
                         locality = "Merzouga · Desert",
-                        price = "92",
+                        price = "92 €",
                         rating = "4.9"
                     )
                 ),
@@ -273,7 +273,7 @@ private fun previewHotel(
         badgeText = null
     ),
     ratePlan = RatePlan(
-        price = Price(current = price, exactCurrent = price.toDouble(), old = null),
+        price = Price(current = price, exactCurrent = price.substringBefore(" ").toDouble(), old = null),
         features = Features(paymentPreference = false, noCCRequired = false)
     ),
     neighbourhood = "Preview",

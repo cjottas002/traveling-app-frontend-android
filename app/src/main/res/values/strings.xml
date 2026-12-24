@@ -62,6 +62,7 @@
     <!-- Register · core states + links -->
     <string name="already_have_account">Already have an account? <b>Log in</b></string>
     <string name="privacy_policy">By signing up you agree to our <b>Terms</b> and <b>Privacy Policy</b></string>
+    <string name="register_password_rules">At least 8 characters, with an uppercase letter, a lowercase letter and a number</string>
     <string name="register_error_empty_fields">Please fill in all fields</string>
     <string name="register_error_passwords_dont_match">Passwords don\'t match</string>
     <string name="accept_terms">I accept the terms of service and privacy policy.</string>
@@ -112,8 +113,8 @@
     <string name="hotels_title_accent">rest.</string>
     <string name="hotels_results_count">%1$d available stays</string>
     <string name="hotels_filter_all">All</string>
-    <string name="hotels_filter_marrakech">Marrakech</string>
-    <string name="hotels_filter_desert">Desert</string>
+    <string name="hotels_filter_top_rated">Rated 4.5+</string>
+    <string name="hotels_filter_under_300">Under 300 €</string>
     <string name="hotels_empty">No stays match this filter.</string>
     <string name="hotels_error_title">Hotels could not be loaded</string>
     <string name="hotels_per_night">/ night</string>

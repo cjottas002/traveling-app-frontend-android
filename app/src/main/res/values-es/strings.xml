@@ -62,6 +62,7 @@
     <!-- Register · core states + links -->
     <string name="already_have_account">¿Ya tienes cuenta? <b>Inicia sesión</b></string>
     <string name="privacy_policy">Al registrarte aceptas nuestros <b>Términos</b> y <b>Política de privacidad</b></string>
+    <string name="register_password_rules">Mínimo 8 caracteres, con una mayúscula, una minúscula y un número</string>
     <string name="register_error_empty_fields">Completa todos los campos</string>
     <string name="register_error_passwords_dont_match">Las contraseñas no coinciden</string>
     <string name="accept_terms">Acepto los términos del servicio y la política de privacidad.</string>
@@ -107,8 +108,8 @@
     <string name="hotels_title_accent">descansas.</string>
     <string name="hotels_results_count">%1$d estancias disponibles</string>
     <string name="hotels_filter_all">Todos</string>
-    <string name="hotels_filter_marrakech">Marrakech</string>
-    <string name="hotels_filter_desert">Desierto</string>
+    <string name="hotels_filter_top_rated">4,5 o más</string>
+    <string name="hotels_filter_under_300">Menos de 300 €</string>
     <string name="hotels_empty">Ninguna estancia coincide con este filtro.</string>
     <string name="hotels_error_title">No se pudieron cargar los hoteles</string>
     <string name="hotels_per_night">/ noche</string>

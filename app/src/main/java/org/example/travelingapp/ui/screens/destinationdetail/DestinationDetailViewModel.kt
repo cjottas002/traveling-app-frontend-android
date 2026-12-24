@@ -58,6 +58,7 @@ class DestinationDetailViewModel @Inject constructor(
     fun save() {
         val id = destinationId ?: return
         val draft = _state.value.draft
+        if (!draft.isValid) return
         viewModelScope.launch {
             runCatching { updateDestination(id, draft) }
                 .onSuccess { _events.tryEmit(DestinationDetailUiEvent.Saved) }
@@ -84,7 +85,9 @@ class DestinationDetailViewModel @Inject constructor(
         }
     }
 
+    /** Ignored while editing, so that a late answer of the API does not replace what the user is typing. */
     private fun show(destination: Destination) = _state.update {
+        if (it.isEditing) return@update it
         it.copy(
             draft = DestinationDraft(
                 name = destination.name,

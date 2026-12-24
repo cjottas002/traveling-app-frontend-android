@@ -9,4 +9,7 @@ data class DestinationDetailUiState(
 ) {
     val hasDestination: Boolean
         get() = draft.name.isNotBlank() || draft.description.isNotBlank() || draft.country.isNotBlank()
+
+    val canSave: Boolean
+        get() = draft.isValid
 }

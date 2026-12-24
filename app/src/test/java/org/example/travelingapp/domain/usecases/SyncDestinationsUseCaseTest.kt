@@ -27,14 +27,15 @@ class SyncDestinationsUseCaseTest {
 
         syncDestinations()
 
-        coVerify(exactly = 0) { authRepository.login(any()) }
+        coVerify(exactly = 0) { authRepository.renewSession() }
         coVerify { destinationRepository.syncDestinations() }
     }
 
     @Test
     fun `gets a token before syncing when the session is offline`() = runTest {
         coEvery { sessionRepository.hasOnlineSession() } returns false
-        coEvery { authRepository.login(any()) } returns Session("jwt", "admin")
+        coEvery { authRepository.renewSession() } returns Session("jwt", "customer1")
+        coEvery { sessionRepository.fetchUsername() } returns "customer1"
 
         syncDestinations()
 
@@ -47,7 +48,7 @@ class SyncDestinationsUseCaseTest {
     @Test
     fun `does not sync when the token cannot be obtained`() = runTest {
         coEvery { sessionRepository.hasOnlineSession() } returns false
-        coEvery { authRepository.login(any()) } throws RuntimeException("offline")
+        coEvery { authRepository.renewSession() } throws RuntimeException("offline")
 
         val result = runCatching { syncDestinations() }
 

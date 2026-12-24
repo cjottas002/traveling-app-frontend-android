@@ -116,7 +116,8 @@ El proyecto implementa un **Outbox Pattern** para garantizar que las operaciones
 - Login y registro contra la API via `AccountApi`.
 - Token persistido en DataStore (`SessionDataStore`).
 - Roles soportados: **cliente** y **negocio**, lo que condiciona la navegacion y las acciones disponibles tras login.
-- Hash de password con `PasswordHasher` (`data/local`) antes de enviar.
+- El token caducado se renueva solo (`TokenAuthenticator`), con las credenciales del ultimo login, que se guardan unicamente en memoria.
+- `PasswordHasher` (`data/local`) guarda el hash de la password para poder entrar sin conexion.
 
 ## Navegacion
 

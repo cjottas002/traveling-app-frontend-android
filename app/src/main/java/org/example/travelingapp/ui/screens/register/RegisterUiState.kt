@@ -1,5 +1,7 @@
 package org.example.travelingapp.ui.screens.register
 
+import org.example.travelingapp.domain.entities.PasswordPolicy
+
 data class RegisterUiState(
     val username: String = "admin",
     val password: String = "Admin123!",
@@ -9,13 +11,12 @@ data class RegisterUiState(
     val passwordsMatch: Boolean
         get() = password.isNotBlank() && password == confirmPassword
 
+    val isPasswordAccepted: Boolean
+        get() = PasswordPolicy.accepts(password)
+
     val canRegister: Boolean
         get() = username.isNotBlank() &&
-            password.length >= MIN_PASSWORD_LENGTH &&
+            isPasswordAccepted &&
             password == confirmPassword &&
             acceptedTerms
-
-    private companion object {
-        const val MIN_PASSWORD_LENGTH = 6
-    }
 }

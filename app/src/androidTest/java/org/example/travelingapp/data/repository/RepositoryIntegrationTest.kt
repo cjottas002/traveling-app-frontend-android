@@ -3,19 +3,21 @@ package org.example.travelingapp.data.repository
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
-import org.example.travelingapp.data.remote.dto.UserListResponse
-import org.example.travelingapp.data.remote.dto.UserDto
 import org.example.travelingapp.data.local.AppDatabase
 import org.example.travelingapp.data.local.entities.TransportEntity
-import org.example.travelingapp.data.remote.api.UserApi
+import org.example.travelingapp.data.remote.api.AccountApi
+import org.example.travelingapp.data.remote.dto.LoginDto
+import org.example.travelingapp.data.remote.dto.LoginRequest
+import org.example.travelingapp.data.remote.dto.LoginResponse
+import org.example.travelingapp.data.remote.dto.RegisterRequest
+import org.example.travelingapp.data.remote.dto.RegisterResponse
+import org.example.travelingapp.domain.entities.LoginCredentials
 import org.example.travelingapp.domain.entities.Session
-import org.example.travelingapp.domain.repositories.SessionRepository
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -27,16 +29,12 @@ class RepositoryIntegrationTest {
 
     private lateinit var database: AppDatabase
     private lateinit var transportRepository: RoomTransportRepository
-    private lateinit var userRepository: HttpUserRepository
-    private lateinit var fakeUserApi: FakeUserApi
 
     @Before
     fun setup() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         database = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
-        fakeUserApi = FakeUserApi()
         transportRepository = RoomTransportRepository(database.transportDao())
-        userRepository = HttpUserRepository(fakeUserApi, database.userDao(), FakeSessionRepository())
     }
 
     @After
@@ -61,51 +59,21 @@ class RepositoryIntegrationTest {
     }
 
     @Test
-    fun userRepository_syncsAndPersistsUsers() = runBlocking {
-        userRepository.syncUsers()
+    fun authRepository_allowsOfflineLoginAfterTheFirstOnlineOne() = runBlocking {
+        val credentials = LoginCredentials("john", "Pass1234")
+        val repository = HttpAuthRepository(FakeAccountApi(), database.userDao())
+        assertNull(repository.loginOffline(credentials))
 
-        val stored = database.userDao().getAllUsers().first()
+        repository.login(credentials)
 
-        assertEquals("Bearer token-1", fakeUserApi.receivedToken)
-        assertEquals("1", fakeUserApi.receivedQuery["pageIndex"])
-        assertEquals("10", fakeUserApi.receivedQuery["pageSize"])
-        assertEquals("user-1", stored.single().id)
-        assertEquals("John", stored.single().username)
+        assertEquals(Session(Session.OFFLINE_TOKEN, "john", "Customer"), repository.loginOffline(credentials))
     }
 
-    private class FakeSessionRepository : SessionRepository {
-        override val username: Flow<String?> = flowOf("john")
-        override val role: Flow<String?> = flowOf(null)
-        override suspend fun fetchToken(): String = "token-1"
-        override suspend fun fetchUsername(): String = "john"
-        override suspend fun hasOnlineSession(): Boolean = true
-        override suspend fun saveToken(token: String) = Unit
-        override suspend fun saveSession(session: Session) = Unit
-        override suspend fun clearSession() = Unit
-    }
+    private class FakeAccountApi : AccountApi {
+        override suspend fun login(request: LoginRequest): Response<LoginResponse> =
+            Response.success(LoginResponse(data = LoginDto("user-1", "jwt", "Customer")))
 
-    private class FakeUserApi : UserApi {
-        var receivedToken: String? = null
-        var receivedQuery: Map<String, String> = emptyMap()
-
-        override suspend fun getAllUsers(
-            token: String,
-            query: Map<String, String>
-        ): Response<UserListResponse> {
-            receivedToken = token
-            receivedQuery = query
-            return Response.success(
-                UserListResponse().apply {
-                    data = listOf(
-                        UserDto(
-                            id = "user-1",
-                            username = "John",
-                            email = "john@mail.com",
-                            updatedAt = 12L
-                        )
-                    )
-                }
-            )
-        }
+        override suspend fun register(request: RegisterRequest): Response<RegisterResponse> =
+            Response.success(RegisterResponse())
     }
 }

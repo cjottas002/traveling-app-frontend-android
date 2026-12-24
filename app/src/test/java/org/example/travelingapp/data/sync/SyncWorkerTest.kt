@@ -8,12 +8,13 @@ import kotlinx.coroutines.test.runTest
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.example.travelingapp.data.local.daos.PendingOperationDao
 import org.example.travelingapp.data.local.entities.PendingOperationEntity
-import org.example.travelingapp.data.remote.api.AccountApi
 import org.example.travelingapp.data.remote.api.DestinationApi
 import org.example.travelingapp.data.remote.dto.CreateDestinationRequest
 import org.example.travelingapp.data.remote.dto.DestinationResponse
 import org.example.travelingapp.data.remote.dto.UpdateDestinationRequest
+import org.example.travelingapp.domain.exceptions.OfflineSessionException
 import org.example.travelingapp.domain.repositories.SessionRepository
+import org.example.travelingapp.domain.usecases.RefreshOnlineTokenUseCase
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
@@ -23,15 +24,16 @@ class SyncWorkerTest {
 
     private val pendingOperationDao = mockk<PendingOperationDao>(relaxed = true)
     private val destinationApi = mockk<DestinationApi>()
-    private val accountApi = mockk<AccountApi>()
+    private val refreshOnlineToken = mockk<RefreshOnlineTokenUseCase>(relaxed = true)
     private val sessionRepository = mockk<SessionRepository>()
     private val worker = SyncWorker(
-        mockk(relaxed = true), mockk(relaxed = true), pendingOperationDao, destinationApi, accountApi, sessionRepository
+        mockk(relaxed = true), mockk(relaxed = true), pendingOperationDao, destinationApi, sessionRepository, refreshOnlineToken
     )
 
     @Before
     fun setUp() {
         coEvery { sessionRepository.fetchToken() } returns "jwt"
+        coEvery { sessionRepository.hasOnlineSession() } returns true
     }
 
     @Test
@@ -125,10 +127,21 @@ class SyncWorkerTest {
     }
 
     @Test
-    fun `waits for the online token while the session is offline`() = runTest {
+    fun `gets a token before sending when the session is offline`() = runTest {
+        coEvery { sessionRepository.hasOnlineSession() } returns false
         coEvery { sessionRepository.fetchToken() } returns "offline-session"
-        coEvery { sessionRepository.fetchUsername() } returns "admin"
-        coEvery { accountApi.login(any()) } throws RuntimeException("401")
+        coEvery { refreshOnlineToken() } coAnswers { coEvery { sessionRepository.fetchToken() } returns "new" }
+        coEvery { pendingOperationDao.getAll() } returns listOf(operation(1, "DELETE"))
+        coEvery { destinationApi.deleteDestination("Bearer new", "d-1") } returns Response.success(DestinationResponse())
+
+        assertEquals(Result.success(), worker.doWork())
+    }
+
+    @Test
+    fun `keeps the queue when the token cannot be obtained`() = runTest {
+        coEvery { sessionRepository.hasOnlineSession() } returns false
+        coEvery { sessionRepository.fetchToken() } returns "offline-session"
+        coEvery { refreshOnlineToken() } throws OfflineSessionException()
 
         assertEquals(Result.retry(), worker.doWork())
         coVerify(exactly = 0) { pendingOperationDao.getAll() }

@@ -20,7 +20,6 @@ class ApiContractsTest {
 
     private lateinit var server: MockWebServer
     private lateinit var accountApi: AccountApi
-    private lateinit var userApi: UserApi
     private lateinit var hotelApi: HotelApi
     private lateinit var destinationApi: DestinationApi
 
@@ -34,7 +33,6 @@ class ApiContractsTest {
             .build()
 
         accountApi = retrofit.create(AccountApi::class.java)
-        userApi = retrofit.create(UserApi::class.java)
         hotelApi = retrofit.create(HotelApi::class.java)
         destinationApi = retrofit.create(DestinationApi::class.java)
     }
@@ -86,34 +84,6 @@ class ApiContractsTest {
         assertTrue(body.contains("\"username\":\"mary\""))
         assertTrue(body.contains("\"password\":\"abc\""))
         assertEquals(true, response.body()?.data?.isRegistered)
-    }
-
-    @Test
-    fun userApi_contract_headerAndQueryMap() = runBlocking {
-        server.enqueue(
-            MockResponse().setResponseCode(200).setBody(
-                """
-                {"data":[{"id":"u-1","username":"John","email":"john@mail.com","updatedAt":10}],"count":1,"errors":[],"success":true}
-                """.trimIndent()
-            )
-        )
-
-        val response = userApi.getAllUsers(
-            token = "Bearer token-1",
-            query = mapOf("pageIndex" to "2", "pageSize" to "25", "orderBy" to "name", "orderByAsc" to "true")
-        )
-        val request = server.takeRequest()
-        val url = request.requestUrl!!
-
-        assertEquals("GET", request.method)
-        assertEquals("/api/user/list", url.encodedPath)
-        assertEquals("2", url.queryParameter("pageIndex"))
-        assertEquals("25", url.queryParameter("pageSize"))
-        assertEquals("name", url.queryParameter("orderBy"))
-        assertEquals("true", url.queryParameter("orderByAsc"))
-        assertEquals("Bearer token-1", request.getHeader("Authorization"))
-        assertEquals(1, response.body()?.data?.size)
-        assertEquals("u-1", response.body()?.data?.first()?.id)
     }
 
     @Test

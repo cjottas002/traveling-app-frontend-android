@@ -45,14 +45,14 @@ class LoginViewModel @Inject constructor(
         val credentials = LoginCredentials(current.username, current.password)
         viewModelScope.launch {
             runCatching { login(credentials) }
-                .onSuccess { session -> onLoggedIn(session, credentials) }
+                .onSuccess { session -> onLoggedIn(session) }
                 .onFailure { _events.tryEmit(LoginUiEvent.Error(it.toUiMessage(R.string.login_failed))) }
         }
     }
 
     /** An offline login lets the user in at once and gets the API token in the background. */
-    private suspend fun onLoggedIn(session: Session, credentials: LoginCredentials) {
+    private suspend fun onLoggedIn(session: Session) {
         _events.tryEmit(LoginUiEvent.LoggedIn)
-        if (session.isOffline) runCatching { refreshOnlineToken(credentials) }
+        if (session.isOffline) runCatching { refreshOnlineToken() }
     }
 }

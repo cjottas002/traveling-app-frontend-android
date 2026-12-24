@@ -49,8 +49,8 @@ class RegisterViewModelTest {
     }
 
     @Test
-    fun `canRegister is false when the password is too short`() {
-        fillForm(password = "12345", confirm = "12345")
+    fun `canRegister is false when the API would reject the password`() {
+        fillForm(password = "password1", confirm = "password1")
 
         assertFalse(viewModel.state.value.canRegister)
     }

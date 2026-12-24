@@ -9,11 +9,9 @@ import org.junit.Test
 
 class HotelFilterTest {
 
-    private val marrakech = hotel("""{"name":"Riad","address":{"locality":"MARRAKECH"}}""")
-    private val merzouga = hotel("""{"name":"Sahara View","neighbourhood":"Merzouga"}""")
-    private val desert = hotel("""{"name":"Desert Camp"}""")
-    private val barcelona = hotel("""{"name":"Claris","address":{"locality":"Barcelona"}}""")
-    private val hotels = listOf(marrakech, merzouga, desert, barcelona)
+    private val cheap = hotel(rating = 4.2, price = 299.9)
+    private val excellent = hotel(rating = 4.5, price = 300.0)
+    private val hotels = listOf(cheap, excellent)
 
     @Test
     fun `All keeps every hotel`() {
@@ -21,14 +19,17 @@ class HotelFilterTest {
     }
 
     @Test
-    fun `Marrakech ignores case`() {
-        assertEquals(listOf(marrakech), hotels.filter(HotelFilter.Marrakech::matches))
+    fun `TopRated starts at four and a half`() {
+        assertEquals(listOf(excellent), hotels.filter(HotelFilter.TopRated::matches))
     }
 
     @Test
-    fun `Desert includes Merzouga`() {
-        assertEquals(listOf(merzouga, desert), hotels.filter(HotelFilter.Desert::matches))
+    fun `UnderThreeHundred leaves out three hundred`() {
+        assertEquals(listOf(cheap), hotels.filter(HotelFilter.UnderThreeHundred::matches))
     }
 
-    private fun hotel(json: String): Hotel = Gson().fromJson(json, HotelDto::class.java).toDomain()
+    private fun hotel(rating: Double, price: Double): Hotel {
+        val json = """{"guestReviews":{"unformattedRating":$rating},"ratePlan":{"price":{"exactCurrent":$price}}}"""
+        return Gson().fromJson(json, HotelDto::class.java).toDomain()
+    }
 }

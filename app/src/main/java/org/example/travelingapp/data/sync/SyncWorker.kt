@@ -8,21 +8,20 @@ import androidx.work.WorkerParameters
 import com.google.gson.Gson
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import org.example.travelingapp.data.local.daos.PendingOperationDao
+import org.example.travelingapp.data.remote.api.DestinationApi
 import org.example.travelingapp.data.remote.dto.CreateDestinationRequest
 import org.example.travelingapp.data.remote.dto.UpdateDestinationRequest
-import org.example.travelingapp.data.remote.dto.LoginRequest
-import org.example.travelingapp.data.local.daos.PendingOperationDao
-import org.example.travelingapp.data.remote.api.AccountApi
-import org.example.travelingapp.data.remote.api.DestinationApi
 import org.example.travelingapp.domain.entities.Session
 import org.example.travelingapp.domain.repositories.SessionRepository
+import org.example.travelingapp.domain.usecases.RefreshOnlineTokenUseCase
 import retrofit2.Response
 
 /**
  * WorkManager worker that processes pending offline operations.
  * Runs when network is available. Processes the queue in FIFO order.
  *
- * If no valid JWT exists, authenticates first using cached credentials.
+ * If the session has no token of the API, gets one first with the credentials of the last login.
  * Each successful operation is removed from the queue.
  * If an operation fails, the worker retries later, unless the API will never accept it:
  * those are discarded so that they do not block the rest of the queue.
@@ -33,8 +32,8 @@ class SyncWorker @AssistedInject constructor(
     @Assisted params: WorkerParameters,
     private val pendingOperationDao: PendingOperationDao,
     private val destinationApi: DestinationApi,
-    private val accountApi: AccountApi,
-    private val sessionRepository: SessionRepository
+    private val sessionRepository: SessionRepository,
+    private val refreshOnlineToken: RefreshOnlineTokenUseCase
 ) : CoroutineWorker(context, params) {
 
     private val gson = Gson()
@@ -77,25 +76,10 @@ class SyncWorker @AssistedInject constructor(
     }
 
     private suspend fun ensureValidToken(): String? {
-        val current = sessionRepository.fetchToken()
-        if (current != null && current != Session.OFFLINE_TOKEN) {
-            return "Bearer $current"
+        if (!sessionRepository.hasOnlineSession()) {
+            runCatching { refreshOnlineToken() }.onFailure { Log.w(TAG, "Token refresh failed: ${it.message}") }
         }
-
-        // No valid token — authenticate with cached credentials
-        val username = sessionRepository.fetchUsername() ?: return null
-        return try {
-            accountApi.login(LoginRequest(username = username, password = ""))
-            // Password is empty — this will fail. We need the actual password.
-            // Instead, we use the stored credentials from the last successful online login.
-            // The token should have been saved by LoginViewModel's background login.
-            // If we're here, background login hasn't completed yet. Retry later.
-            Log.w(TAG, "Token is offline-session, waiting for background login to complete")
-            null
-        } catch (e: Exception) {
-            Log.e(TAG, "Auth failed: ${e.message}")
-            null
-        }
+        return sessionRepository.fetchToken()?.takeIf { it != Session.OFFLINE_TOKEN }?.let { "Bearer $it" }
     }
 
     private suspend fun processDestinationOperation(

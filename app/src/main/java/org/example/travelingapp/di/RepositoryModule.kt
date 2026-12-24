@@ -9,7 +9,6 @@ import org.example.travelingapp.data.local.SessionDataStore
 import org.example.travelingapp.data.remote.network.AndroidNetworkChecker
 import org.example.travelingapp.data.repository.HttpAuthRepository
 import org.example.travelingapp.data.repository.HttpHotelRepository
-import org.example.travelingapp.data.repository.HttpUserRepository
 import org.example.travelingapp.data.repository.OfflineFirstDestinationRepository
 import org.example.travelingapp.data.repository.RoomTransportRepository
 import org.example.travelingapp.data.sync.SyncManager
@@ -21,7 +20,6 @@ import org.example.travelingapp.domain.repositories.OnboardingRepository
 import org.example.travelingapp.domain.repositories.PendingOperationRepository
 import org.example.travelingapp.domain.repositories.SessionRepository
 import org.example.travelingapp.domain.repositories.TransportRepository
-import org.example.travelingapp.domain.repositories.UserRepository
 import javax.inject.Singleton
 
 @Module
@@ -39,9 +37,6 @@ abstract class RepositoryModule {
 
     @Binds @Singleton
     abstract fun bindTransportRepository(impl: RoomTransportRepository): TransportRepository
-
-    @Binds @Singleton
-    abstract fun bindUserRepository(impl: HttpUserRepository): UserRepository
 
     @Binds @Singleton
     abstract fun bindSessionRepository(impl: SessionDataStore): SessionRepository

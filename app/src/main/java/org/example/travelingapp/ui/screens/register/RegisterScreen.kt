@@ -1,6 +1,7 @@
 package org.example.travelingapp.ui.screens.register
 
 import android.widget.Toast
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -123,6 +124,10 @@ internal fun RegisterContent(
             modifier = Modifier.testTag(AuthTestTags.REGISTER_PASSWORD_FIELD)
         )
 
+        if (state.password.isNotBlank() && !state.isPasswordAccepted) {
+            FieldError(R.string.register_password_rules)
+        }
+
         TravelVerticalSpacer(Dimens.spacingMd)
 
         TravelTextField(
@@ -135,12 +140,7 @@ internal fun RegisterContent(
         )
 
         if (state.confirmPassword.isNotBlank() && !state.passwordsMatch) {
-            TravelVerticalSpacer(Dimens.spacingXs)
-            Text(
-                text = stringResource(R.string.passwords_dont_match),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.error
-            )
+            FieldError(R.string.passwords_dont_match)
         }
 
         TravelVerticalSpacer(Dimens.spacingLg)
@@ -177,6 +177,16 @@ internal fun RegisterContent(
 
         TravelVerticalSpacer(Dimens.screenBottomPadding)
     }
+}
+
+@Composable
+private fun FieldError(@StringRes textRes: Int) {
+    TravelVerticalSpacer(Dimens.spacingXs)
+    Text(
+        text = stringResource(textRes),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.error
+    )
 }
 
 @Composable

@@ -6,23 +6,12 @@ import org.example.travelingapp.domain.entities.Hotel
 
 enum class HotelFilter(@param:StringRes val labelRes: Int) {
     All(R.string.hotels_filter_all),
-    Marrakech(R.string.hotels_filter_marrakech),
-    Desert(R.string.hotels_filter_desert);
+    TopRated(R.string.hotels_filter_top_rated),
+    UnderThreeHundred(R.string.hotels_filter_under_300);
 
     fun matches(hotel: Hotel): Boolean = when (this) {
         All -> true
-        Marrakech -> hotel.searchText().contains("marrakech")
-        Desert -> {
-            val searchText = hotel.searchText()
-            searchText.contains("desert") || searchText.contains("merzouga")
-        }
+        TopRated -> hotel.guestReviews.unformattedRating >= 4.5
+        UnderThreeHundred -> hotel.ratePlan.price.exactCurrent < 300
     }
 }
-
-private fun Hotel.searchText(): String = listOf(
-    name,
-    address.streetAddress,
-    address.locality,
-    address.countryName,
-    neighbourhood
-).joinToString(" ").lowercase()

@@ -8,7 +8,7 @@ import org.example.travelingapp.BuildConfig
 import org.example.travelingapp.data.remote.api.AccountApi
 import org.example.travelingapp.data.remote.api.DestinationApi
 import org.example.travelingapp.data.remote.api.HotelApi
-import org.example.travelingapp.data.remote.api.UserApi
+import org.example.travelingapp.data.remote.network.TokenAuthenticator
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -24,17 +24,15 @@ object NetworkModule {
     @Singleton
     @Named("BackendRetrofit")
     fun provideBackendRetrofit(): Retrofit {
-        val client = OkHttpClient.Builder()
-            .connectTimeout(3, TimeUnit.SECONDS)
-            .readTimeout(5, TimeUnit.SECONDS)
-            .writeTimeout(5, TimeUnit.SECONDS)
-            .build()
+        return backendRetrofit(backendClient().build())
+    }
 
-        return Retrofit.Builder()
-            .baseUrl(BuildConfig.BACKEND_BASE_URL)
-            .client(client)
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
+    /** Renews expired tokens. The account API does not use it, since renewing a token calls that API. */
+    @Provides
+    @Singleton
+    @Named("AuthenticatedRetrofit")
+    fun provideAuthenticatedRetrofit(tokenAuthenticator: TokenAuthenticator): Retrofit {
+        return backendRetrofit(backendClient().authenticator(tokenAuthenticator).build())
     }
 
     @Provides
@@ -61,13 +59,22 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideUserApi(@Named("BackendRetrofit") retrofit: Retrofit): UserApi {
-        return retrofit.create(UserApi::class.java)
+    fun provideDestinationApi(@Named("AuthenticatedRetrofit") retrofit: Retrofit): DestinationApi {
+        return retrofit.create(DestinationApi::class.java)
     }
 
-    @Provides
-    @Singleton
-    fun provideDestinationApi(@Named("BackendRetrofit") retrofit: Retrofit): DestinationApi {
-        return retrofit.create(DestinationApi::class.java)
+    private fun backendClient(): OkHttpClient.Builder {
+        return OkHttpClient.Builder()
+            .connectTimeout(3, TimeUnit.SECONDS)
+            .readTimeout(5, TimeUnit.SECONDS)
+            .writeTimeout(5, TimeUnit.SECONDS)
+    }
+
+    private fun backendRetrofit(client: OkHttpClient): Retrofit {
+        return Retrofit.Builder()
+            .baseUrl(BuildConfig.BACKEND_BASE_URL)
+            .client(client)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
     }
 }

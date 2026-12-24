@@ -104,6 +104,7 @@ fun DestinationDetailScreen(destinationId: String, isAdmin: Boolean, onBack: () 
                 !state.hasDestination -> DestinationEmptyState()
                 state.isEditing && isAdmin -> DestinationEditContent(
                     draft = state.draft,
+                    canSave = state.canSave,
                     onDraftChanged = viewModel::onDraftChange,
                     onCancel = viewModel::cancelEdit,
                     onSave = viewModel::save
@@ -166,6 +167,7 @@ private fun DestinationEditContentPreview() {
                     imageUrl = "local:destination_cancun",
                     category = "beach"
                 ),
+                canSave = true,
                 onDraftChanged = {},
                 onCancel = {},
                 onSave = {}
@@ -245,6 +247,7 @@ private fun DestinationReadContent(
 @Composable
 private fun DestinationEditContent(
     draft: DestinationDraft,
+    canSave: Boolean,
     onDraftChanged: (DestinationDraft) -> Unit,
     onCancel: () -> Unit,
     onSave: () -> Unit
@@ -294,6 +297,7 @@ private fun DestinationEditContent(
         )
         TravelPrimaryButton(
             textRes = R.string.save,
+            enabled = canSave,
             onClick = onSave,
             modifier = Modifier.weight(1f)
         )

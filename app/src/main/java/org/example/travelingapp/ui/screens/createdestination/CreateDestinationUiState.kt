@@ -7,8 +7,5 @@ data class CreateDestinationUiState(
     val isSaving: Boolean = false,
 ) {
     val canCreate: Boolean
-        get() = draft.name.isNotBlank() &&
-            draft.country.isNotBlank() &&
-            draft.category.isNotBlank() &&
-            !isSaving
+        get() = draft.isValid && !isSaving
 }

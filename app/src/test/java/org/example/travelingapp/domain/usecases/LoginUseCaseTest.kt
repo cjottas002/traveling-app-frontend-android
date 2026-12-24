@@ -2,7 +2,6 @@ package org.example.travelingapp.domain.usecases
 
 import io.mockk.coEvery
 import io.mockk.coVerify
-import io.mockk.coVerifyOrder
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import org.example.travelingapp.domain.entities.LoginCredentials
@@ -10,7 +9,6 @@ import org.example.travelingapp.domain.entities.Session
 import org.example.travelingapp.domain.exceptions.RejectedOperationException
 import org.example.travelingapp.domain.repositories.AuthRepository
 import org.example.travelingapp.domain.repositories.SessionRepository
-import org.example.travelingapp.domain.repositories.UserRepository
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -19,8 +17,7 @@ class LoginUseCaseTest {
 
     private val authRepository = mockk<AuthRepository>()
     private val sessionRepository = mockk<SessionRepository>(relaxed = true)
-    private val userRepository = mockk<UserRepository>(relaxed = true)
-    private val login = LoginUseCase(authRepository, sessionRepository, userRepository)
+    private val login = LoginUseCase(authRepository, sessionRepository)
     private val credentials = LoginCredentials("admin", "Admin123!")
 
     @Test
@@ -44,10 +41,7 @@ class LoginUseCaseTest {
         val session = login(credentials)
 
         assertEquals(online, session)
-        coVerifyOrder {
-            sessionRepository.saveSession(online)
-            userRepository.syncUsers()
-        }
+        coVerify { sessionRepository.saveSession(online) }
     }
 
     @Test

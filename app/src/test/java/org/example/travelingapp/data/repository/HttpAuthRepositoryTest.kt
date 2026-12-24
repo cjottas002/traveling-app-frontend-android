@@ -1,7 +1,6 @@
 package org.example.travelingapp.data.repository
 
 import io.mockk.coEvery
-import io.mockk.coVerify
 import io.mockk.mockk
 import io.mockk.slot
 import kotlinx.coroutines.test.runTest
@@ -39,7 +38,7 @@ class HttpAuthRepositoryTest {
         coEvery { api.login(LoginRequest("admin", "Admin123!")) } returns
             Response.success(LoginResponse(data = LoginDto("1", "jwt", "Admin")))
         coEvery { userDao.getUserByUsername("admin") } returns user()
-        coEvery { userDao.update(capture(updated)) } returns Unit
+        coEvery { userDao.insert(capture(updated)) } returns Unit
 
         val session = repository.login(credentials)
 
@@ -49,13 +48,36 @@ class HttpAuthRepositoryTest {
     }
 
     @Test
-    fun `login does not cache credentials of users missing from the device`() = runTest {
-        coEvery { api.login(any()) } returns Response.success(LoginResponse(data = LoginDto("1", "jwt")))
+    fun `the first login on the device already allows the offline one`() = runTest {
+        val stored = slot<UserEntity>()
+        coEvery { api.login(any()) } returns Response.success(LoginResponse(data = LoginDto("9", "jwt", "Customer")))
         coEvery { userDao.getUserByUsername("admin") } returns null
-
+        coEvery { userDao.insert(capture(stored)) } returns Unit
         repository.login(credentials)
+        coEvery { userDao.getUserByUsername("admin") } returns stored.captured
 
-        coVerify(exactly = 0) { userDao.update(any()) }
+        val session = repository.loginOffline(credentials)
+
+        assertEquals("9", stored.captured.id)
+        assertEquals(Session(token = "offline-session", username = "admin", role = "Customer"), session)
+    }
+
+    @Test
+    fun `renewSession repeats the last login`() = runTest {
+        coEvery { userDao.getUserByUsername("admin") } returns user(passwordHash = PasswordHasher.hash("Admin123!"))
+        coEvery { api.login(LoginRequest("admin", "Admin123!")) } returns
+            Response.success(LoginResponse(data = LoginDto("1", "jwt", "Admin")))
+        repository.loginOffline(credentials)
+
+        assertEquals("jwt", repository.renewSession()?.token)
+    }
+
+    @Test
+    fun `renewSession has nothing to repeat after a rejected login`() = runTest {
+        coEvery { api.login(any()) } returns Response.error(401, errorBody("Wrong"))
+        runCatching { repository.login(credentials) }
+
+        assertNull(repository.renewSession())
     }
 
     @Test

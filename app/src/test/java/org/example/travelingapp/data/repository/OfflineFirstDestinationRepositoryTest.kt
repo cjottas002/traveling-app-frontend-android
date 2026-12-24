@@ -66,6 +66,14 @@ class OfflineFirstDestinationRepositoryTest {
     }
 
     @Test
+    fun `getRemoteDestination does not return data older than the pending changes`() = runTest {
+        coEvery { syncManager.pendingEntityIds("Destination") } returns listOf("d-1")
+
+        assertNull(repository.getRemoteDestination("d-1"))
+        coVerify(exactly = 0) { api.getDestinationById(any(), any()) }
+    }
+
+    @Test
     fun `getRemoteDestination authenticates with the bearer token`() = runTest {
         coEvery { api.getDestinationById("Bearer jwt", "d-1") } returns
             Response.success(DestinationResponse().apply { data = dto })

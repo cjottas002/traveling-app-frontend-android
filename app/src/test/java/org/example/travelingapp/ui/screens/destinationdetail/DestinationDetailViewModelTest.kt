@@ -3,8 +3,10 @@ package org.example.travelingapp.ui.screens.destinationdetail
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.runTest
 import org.example.travelingapp.R
+import org.example.travelingapp.domain.entities.Destination
 import org.example.travelingapp.domain.exceptions.OfflineSessionException
 import org.example.travelingapp.domain.usecases.DeleteDestinationUseCase
 import org.example.travelingapp.domain.usecases.GetLocalDestinationUseCase
@@ -66,6 +68,30 @@ class DestinationDetailViewModelTest {
         viewModel.loadIfNeeded("d-1")
 
         assertFalse(viewModel.state.value.hasDestination)
+    }
+
+    @Test
+    fun `a late answer of the API does not replace what the user is typing`() {
+        val answer = CompletableDeferred<Destination?>()
+        coEvery { getRemote("d-1") } coAnswers { answer.await() }
+        viewModel.loadIfNeeded("d-1")
+        viewModel.startEdit()
+        viewModel.onDraftChange(DestinationMother.draft(name = "Typed"))
+
+        answer.complete(DestinationMother.destination(name = "Remote"))
+
+        assertEquals("Typed", viewModel.state.value.draft.name)
+    }
+
+    @Test
+    fun `does not save what the API would reject`() = runTest {
+        viewModel.loadIfNeeded("d-1")
+        viewModel.onDraftChange(DestinationMother.draft(name = ""))
+
+        viewModel.save()
+
+        assertFalse(viewModel.state.value.canSave)
+        coVerify(exactly = 0) { update(any(), any()) }
     }
 
     @Test

@@ -77,19 +77,19 @@ class LoginViewModelTest {
         viewModel.submit()
 
         assertEquals(listOf(LoginUiEvent.LoggedIn), events)
-        coVerify(exactly = 0) { refreshOnlineToken(any()) }
+        coVerify(exactly = 0) { refreshOnlineToken() }
     }
 
     @Test
     fun `submit with an offline session logs in although the token refresh fails`() = runTest {
         val events = collectEmissions(viewModel.events)
         coEvery { login(credentials) } returns Session(Session.OFFLINE_TOKEN, "admin")
-        coEvery { refreshOnlineToken(credentials) } throws RuntimeException("offline")
+        coEvery { refreshOnlineToken() } throws RuntimeException("offline")
 
         viewModel.submit()
 
         assertEquals(listOf(LoginUiEvent.LoggedIn), events)
-        coVerify { refreshOnlineToken(credentials) }
+        coVerify { refreshOnlineToken() }
     }
 
     @Test
