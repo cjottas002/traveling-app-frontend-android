@@ -70,6 +70,35 @@ class HttpAuthRepositoryTest {
     }
 
     @Test
+    fun `login shows the reason sent with the HTTP error`() = runTest {
+        coEvery { api.login(any()) } returns Response.error(401, errorBody("Usuario/Contraseña invalida"))
+
+        val error = runCatching { repository.login(credentials) }.exceptionOrNull()
+
+        assertTrue(error is RejectedOperationException)
+        assertEquals("Usuario/Contraseña invalida", error?.message)
+    }
+
+    @Test
+    fun `register shows the reason sent with the HTTP error`() = runTest {
+        coEvery { api.register(any()) } returns Response.error(400, errorBody("El Usuario ya está registrado"))
+
+        val error = runCatching { repository.register(credentials) }.exceptionOrNull()
+
+        assertEquals("El Usuario ya está registrado", error?.message)
+    }
+
+    @Test
+    fun `register fails when the HTTP error has another format`() = runTest {
+        val problemDetails = """{"title":"Bad request","errors":{"username":["Required"]}}"""
+        coEvery { api.register(any()) } returns Response.error(400, problemDetails.toResponseBody())
+
+        val error = runCatching { repository.register(credentials) }.exceptionOrNull()
+
+        assertTrue(error is HttpException)
+    }
+
+    @Test
     fun `login fails when the API answers with an HTTP error`() = runTest {
         coEvery { api.login(any()) } returns Response.error(401, "".toResponseBody())
 
@@ -126,6 +155,10 @@ class HttpAuthRepositoryTest {
 
         assertTrue(error is RejectedOperationException)
     }
+
+    private fun errorBody(message: String) =
+        """{"data":null,"count":0,"errors":[{"memberNames":["x"],"errorMessage":"$message"}],"success":false}"""
+            .toResponseBody()
 
     private fun user(passwordHash: String? = null, role: String? = null) =
         UserEntity("1", "admin", "admin@test.com", 0, passwordHash, role)

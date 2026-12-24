@@ -50,7 +50,7 @@ class OfflineFirstDestinationRepository @Inject constructor(
     override suspend fun createDestination(draft: DestinationDraft) {
         val id = UUID.randomUUID().toString()
         destinationDao.insertAll(listOf(draft.toEntity(id, System.currentTimeMillis())))
-        syncManager.enqueue("CREATE", ENTITY_TYPE, id, draft.toCreateRequest())
+        syncManager.enqueue("CREATE", ENTITY_TYPE, id, draft.toCreateRequest(id))
     }
 
     override suspend fun updateDestination(id: String, draft: DestinationDraft) {

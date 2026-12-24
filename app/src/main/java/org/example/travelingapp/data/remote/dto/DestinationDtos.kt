@@ -2,6 +2,7 @@ package org.example.travelingapp.data.remote.dto
 
 /** Also serialized as the payload of pending operations: renaming a field breaks the queued ones. */
 data class CreateDestinationRequest(
+    val id: String,
     val name: String,
     val description: String,
     val country: String,

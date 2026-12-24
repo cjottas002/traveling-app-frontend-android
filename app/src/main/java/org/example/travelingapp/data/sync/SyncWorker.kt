@@ -16,6 +16,7 @@ import org.example.travelingapp.data.remote.api.AccountApi
 import org.example.travelingapp.data.remote.api.DestinationApi
 import org.example.travelingapp.domain.entities.Session
 import org.example.travelingapp.domain.repositories.SessionRepository
+import retrofit2.Response
 
 /**
  * WorkManager worker that processes pending offline operations.
@@ -23,7 +24,8 @@ import org.example.travelingapp.domain.repositories.SessionRepository
  *
  * If no valid JWT exists, authenticates first using cached credentials.
  * Each successful operation is removed from the queue.
- * If an operation fails, the worker retries later.
+ * If an operation fails, the worker retries later, unless the API will never accept it:
+ * those are discarded so that they do not block the rest of the queue.
  */
 @HiltWorker
 class SyncWorker @AssistedInject constructor(
@@ -63,14 +65,14 @@ class SyncWorker @AssistedInject constructor(
 
             if (success) {
                 pendingOperationDao.deleteById(op.id)
-                Log.d(TAG, "Synced: ${op.operationType} ${op.entityType} ${op.entityId}")
+                Log.d(TAG, "Processed: ${op.operationType} ${op.entityType} ${op.entityId}")
             } else {
                 Log.w(TAG, "Failed: ${op.operationType} ${op.entityType} ${op.entityId}, retrying later")
                 return Result.retry()
             }
         }
 
-        Log.d(TAG, "All operations synced successfully")
+        Log.d(TAG, "Queue processed")
         return Result.success()
     }
 
@@ -105,18 +107,15 @@ class SyncWorker @AssistedInject constructor(
         return try {
             when (operationType) {
                 "CREATE" -> {
-                    val request = gson.fromJson(payload, CreateDestinationRequest::class.java)
-                    val response = destinationApi.createDestination(token, request)
-                    response.isSuccessful
+                    val request = gson.fromJson(payload, CreateDestinationRequest::class.java).copy(id = entityId)
+                    destinationApi.createDestination(token, request).isSettled()
                 }
                 "UPDATE" -> {
                     val request = gson.fromJson(payload, UpdateDestinationRequest::class.java)
-                    val response = destinationApi.updateDestination(token, request)
-                    response.isSuccessful
+                    destinationApi.updateDestination(token, request).isSettled()
                 }
                 "DELETE" -> {
-                    val response = destinationApi.deleteDestination(token, entityId)
-                    response.isSuccessful
+                    destinationApi.deleteDestination(token, entityId).isSettled()
                 }
                 else -> true
             }
@@ -126,8 +125,19 @@ class SyncWorker @AssistedInject constructor(
         }
     }
 
+    /** Whether the operation can leave the queue: it was accepted, or sending it again would not help. */
+    private fun Response<*>.isSettled(): Boolean {
+        if (isSuccessful) return true
+        val isPermanentRejection = code() in 400..499 && code() !in RETRYABLE_CODES
+        if (isPermanentRejection) Log.w(TAG, "Discarded: the API answered ${code()}")
+        return isPermanentRejection
+    }
+
     companion object {
         const val TAG = "SyncWorker"
+
+        /** Session (401, 403) and transient (408, 429) errors that can succeed later. */
+        private val RETRYABLE_CODES = setOf(401, 403, 408, 429)
         const val WORK_NAME = "sync_pending_operations"
     }
 }

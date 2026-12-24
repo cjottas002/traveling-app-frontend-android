@@ -63,8 +63,11 @@ class SyncManager @Inject constructor(
     }
 
     /** Ids of the entities with changes the API has not received yet. */
-    suspend fun pendingEntityIds(entityType: String): List<String> =
-        pendingOperationDao.getAll().filter { it.entityType == entityType }.map { it.entityId }.distinct()
+    suspend fun pendingEntityIds(entityType: String): List<String> {
+        return pendingOperationDao.getAll().filter { it.entityType == entityType }.map { it.entityId }.distinct()
+    }
 
-    override fun observePendingCount(): Flow<Int> = pendingOperationDao.observeCount()
+    override fun observePendingCount(): Flow<Int> {
+        return pendingOperationDao.observeCount()
+    }
 }

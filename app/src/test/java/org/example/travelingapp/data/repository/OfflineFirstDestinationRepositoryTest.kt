@@ -104,13 +104,12 @@ class OfflineFirstDestinationRepositoryTest {
     fun `createDestination stores it and queues it with the same id`() = runTest {
         val stored = slot<List<DestinationEntity>>()
         coEvery { destinationDao.insertAll(capture(stored)) } returns Unit
-        val request = CreateDestinationRequest(
-            "Atlas", "Slow routes", "Morocco", "local:destination_alps", "mountain"
-        )
-
         repository.createDestination(DestinationMother.draft())
 
         val created = stored.captured.single()
+        val request = CreateDestinationRequest(
+            created.id, "Atlas", "Slow routes", "Morocco", "local:destination_alps", "mountain"
+        )
         assertEquals("Atlas", created.name)
         coVerify { syncManager.enqueue("CREATE", "Destination", created.id, request) }
     }

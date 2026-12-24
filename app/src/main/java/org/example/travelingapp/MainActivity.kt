@@ -33,16 +33,8 @@ class MainActivity : ComponentActivity() {
             val windowSizeClass = calculateWindowSizeClass(this)
             TravelingAppTheme {
                 CompositionLocalProvider(LocalWindowSizeClass provides windowSizeClass) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(MaterialTheme.colorScheme.background)
-                    ) {
-                        TravelingNavHost(
-                            Modifier
-                                .fillMaxSize()
-                                .safeDrawingPadding()
-                        )
+                    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                        TravelingNavHost(Modifier.fillMaxSize().safeDrawingPadding())
                     }
                 }
             }

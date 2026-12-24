@@ -51,8 +51,9 @@ fun DestinationDraft.toEntity(id: String, timestamp: Long): DestinationEntity =
         updatedAt = timestamp,
     )
 
-fun DestinationDraft.toCreateRequest(): CreateDestinationRequest =
+fun DestinationDraft.toCreateRequest(id: String): CreateDestinationRequest =
     CreateDestinationRequest(
+        id = id,
         name = name,
         description = description,
         country = country,

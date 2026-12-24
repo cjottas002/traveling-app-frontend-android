@@ -1,8 +1,10 @@
 package org.example.travelingapp.data.repository
 
+import com.google.gson.Gson
 import org.example.travelingapp.data.local.PasswordHasher
 import org.example.travelingapp.data.local.daos.UserDao
 import org.example.travelingapp.data.remote.api.AccountApi
+import org.example.travelingapp.data.remote.dto.ErrorResponse
 import org.example.travelingapp.data.remote.dto.LoginRequest
 import org.example.travelingapp.data.remote.dto.RegisterRequest
 import org.example.travelingapp.data.remote.dto.ValidationError
@@ -19,10 +21,13 @@ class HttpAuthRepository @Inject constructor(
     private val userDao: UserDao,
 ) : AuthRepository {
 
+    private val gson = Gson()
+
     override suspend fun login(credentials: LoginCredentials): Session {
         val response = api.login(LoginRequest(credentials.username, credentials.password)).requireBody()
         val token = response.data?.token
-        if (!response.success || token == null) throw response.errors.toRejection()
+        if (!response.success || token == null)
+            throw response.errors.toRejection()
 
         val session = Session(token = token, username = credentials.username, role = response.data?.role)
         cacheCredentials(credentials, session.role)
@@ -52,8 +57,18 @@ class HttpAuthRepository @Inject constructor(
         )
     }
 
-    private fun <T> Response<T>.requireBody(): T = body() ?: throw HttpException(this)
+    private fun <T> Response<T>.requireBody(): T {
+        return body() ?: throw rejectionErrors()?.toRejection() ?: HttpException(this)
+    }
 
-    private fun List<ValidationError>.toRejection() =
-        RejectedOperationException(joinToString("\n") { it.message })
+    /** Null when the error body does not follow the format of the API, as in proxy or framework errors. */
+    private fun Response<*>.rejectionErrors(): List<ValidationError>? {
+        return runCatching { gson.fromJson(errorBody()?.string(), ErrorResponse::class.java)?.errors }
+            .getOrNull()
+            ?.takeIf { it.isNotEmpty() }
+    }
+
+    private fun List<ValidationError>.toRejection(): RejectedOperationException {
+        return RejectedOperationException(mapNotNull { it.message }.joinToString("\n"))
+    }
 }

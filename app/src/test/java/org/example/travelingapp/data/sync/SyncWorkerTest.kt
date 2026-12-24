@@ -44,7 +44,7 @@ class SyncWorkerTest {
         )
         coEvery {
             destinationApi.createDestination(
-                "Bearer jwt", CreateDestinationRequest("Atlas", "", "Morocco", "", "mountain")
+                "Bearer jwt", CreateDestinationRequest("d-1", "Atlas", "", "Morocco", "", "mountain")
             )
         } returns Response.success(DestinationResponse())
         coEvery {
@@ -80,6 +80,35 @@ class SyncWorkerTest {
     }
 
     @Test
+    fun `discards operations the API will never accept and goes on with the queue`() = runTest {
+        coEvery { pendingOperationDao.getAll() } returns listOf(
+            operation(1, "DELETE"),
+            operation(2, "UPDATE", """{"id":"d-1","name":"","description":"","country":"","imageUrl":"","category":""}"""),
+            operation(3, "DELETE", entityId = "d-3"),
+        )
+        coEvery { destinationApi.deleteDestination(any(), "d-1") } returns Response.error(404, "".toResponseBody())
+        coEvery { destinationApi.updateDestination(any(), any()) } returns Response.error(400, "".toResponseBody())
+        coEvery { destinationApi.deleteDestination(any(), "d-3") } returns Response.success(DestinationResponse())
+
+        val result = worker.doWork()
+
+        assertEquals(Result.success(), result)
+        listOf(1L, 2L, 3L).forEach { id -> coVerify { pendingOperationDao.deleteById(id) } }
+    }
+
+    @Test
+    fun `keeps operations rejected because of the session`() = runTest {
+        coEvery { pendingOperationDao.getAll() } returns listOf(operation(1, "DELETE"))
+
+        listOf(401, 403, 408, 429).forEach { code ->
+            coEvery { destinationApi.deleteDestination(any(), any()) } returns Response.error(code, "".toResponseBody())
+            assertEquals(Result.retry(), worker.doWork())
+        }
+
+        coVerify(exactly = 0) { pendingOperationDao.deleteById(any()) }
+    }
+
+    @Test
     fun `retries when the connection fails`() = runTest {
         coEvery { pendingOperationDao.getAll() } returns listOf(operation(1, "DELETE"))
         coEvery { destinationApi.deleteDestination(any(), any()) } throws RuntimeException("timeout")
@@ -105,6 +134,7 @@ class SyncWorkerTest {
         coVerify(exactly = 0) { pendingOperationDao.getAll() }
     }
 
-    private fun operation(id: Long, type: String, payload: String = "{}", entityType: String = "Destination") =
-        PendingOperationEntity(id, type, entityType, "d-1", payload, createdAt = id)
+    private fun operation(id: Long, type: String, payload: String = "{}",
+        entityType: String = "Destination", entityId: String = "d-1") =
+        PendingOperationEntity(id, type, entityType, entityId, payload, createdAt = id)
 }
