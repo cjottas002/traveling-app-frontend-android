@@ -3,8 +3,10 @@ package org.example.travelingapp.data.remote.api
 import kotlinx.coroutines.runBlocking
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import org.example.travelingapp.data.remote.dto.CreateDestinationRequest
 import org.example.travelingapp.data.remote.dto.LoginRequest
 import org.example.travelingapp.data.remote.dto.RegisterRequest
+import org.example.travelingapp.data.remote.dto.UpdateDestinationRequest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -20,6 +22,7 @@ class ApiContractsTest {
     private lateinit var accountApi: AccountApi
     private lateinit var userApi: UserApi
     private lateinit var hotelApi: HotelApi
+    private lateinit var destinationApi: DestinationApi
 
     @Before
     fun setup() {
@@ -33,6 +36,7 @@ class ApiContractsTest {
         accountApi = retrofit.create(AccountApi::class.java)
         userApi = retrofit.create(UserApi::class.java)
         hotelApi = retrofit.create(HotelApi::class.java)
+        destinationApi = retrofit.create(DestinationApi::class.java)
     }
 
     @After
@@ -180,5 +184,73 @@ class ApiContractsTest {
         assertEquals("/listHotels", request.path)
         assertEquals(1, response.body()?.results?.size)
         assertEquals("Hotel 1", response.body()?.results?.first()?.name)
+    }
+
+    @Test
+    fun destinationList_contract_headerQueryAndParsing() = runBlocking {
+        enqueue("""{"data":[{"id":"d-1","name":"Atlas","createdAt":1,"updatedAt":2}],"count":12,"errors":[],"success":true}""")
+
+        val response = destinationApi.getDestinations(TOKEN, mapOf("pageIndex" to "2", "orderBy" to "Id"))
+
+        assertRequest("GET", "/api/Destination/List?pageIndex=2&orderBy=Id")
+        assertEquals("Atlas", response.body()?.data?.single()?.name)
+        assertEquals(12, response.body()?.count)
+    }
+
+    @Test
+    fun destinationGetById_contract_pathAndParsing() = runBlocking {
+        enqueue("""{"data":{"id":"d-1","name":"Atlas","createdAt":1,"updatedAt":2},"count":1,"errors":[],"success":true}""")
+
+        val response = destinationApi.getDestinationById(TOKEN, "d-1")
+
+        assertRequest("GET", "/api/Destination/GetById/d-1")
+        assertEquals("Atlas", response.body()?.data?.name)
+    }
+
+    @Test
+    fun destinationCreate_contract_sendsTheIdOfTheClient() = runBlocking {
+        enqueue("{}")
+
+        destinationApi.createDestination(TOKEN, CreateDestinationRequest("d-1", "Atlas", "", "Morocco", "", "mountain"))
+
+        assertRequest(
+            "POST", "/api/Destination/Create",
+            """{"id":"d-1","name":"Atlas","description":"","country":"Morocco","imageUrl":"","category":"mountain"}"""
+        )
+    }
+
+    @Test
+    fun destinationUpdate_contract_methodPathAndBody() = runBlocking {
+        enqueue("{}")
+
+        destinationApi.updateDestination(TOKEN, UpdateDestinationRequest("d-1", "Atlas", "", "Morocco", "", "mountain"))
+
+        assertRequest(
+            "PUT", "/api/Destination/Update",
+            """{"id":"d-1","name":"Atlas","description":"","country":"Morocco","imageUrl":"","category":"mountain"}"""
+        )
+    }
+
+    @Test
+    fun destinationDelete_contract_methodAndPath() = runBlocking {
+        enqueue("{}")
+
+        destinationApi.deleteDestination(TOKEN, "d-1")
+
+        assertRequest("DELETE", "/api/Destination/Delete/d-1")
+    }
+
+    private fun enqueue(body: String) = server.enqueue(MockResponse().setResponseCode(200).setBody(body))
+
+    private fun assertRequest(method: String, path: String, body: String = "") {
+        val request = server.takeRequest()
+        assertEquals(method, request.method)
+        assertEquals(path, request.path)
+        assertEquals(TOKEN, request.getHeader("Authorization"))
+        assertEquals(body, request.body.readUtf8())
+    }
+
+    private companion object {
+        const val TOKEN = "Bearer token-1"
     }
 }

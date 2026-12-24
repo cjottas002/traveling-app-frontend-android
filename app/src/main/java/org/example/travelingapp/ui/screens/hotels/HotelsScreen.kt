@@ -212,29 +212,6 @@ private fun HotelRow(hotel: Hotel, onClick: () -> Unit) {
     }
 }
 
-private enum class HotelFilter(val labelRes: Int) {
-    All(R.string.hotels_filter_all),
-    Marrakech(R.string.hotels_filter_marrakech),
-    Desert(R.string.hotels_filter_desert);
-
-    fun matches(hotel: Hotel): Boolean = when (this) {
-        All -> true
-        Marrakech -> hotel.searchText().contains("marrakech")
-        Desert -> {
-            val searchText = hotel.searchText()
-            searchText.contains("desert") || searchText.contains("merzouga")
-        }
-    }
-}
-
-private fun Hotel.searchText(): String = listOf(
-    name,
-    address.streetAddress,
-    address.locality,
-    address.countryName,
-    neighbourhood
-).joinToString(" ").lowercase()
-
 @Preview(showBackground = true, name = "Hotels")
 @Composable
 private fun HotelsContentPreview() {

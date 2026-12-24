@@ -1,5 +1,7 @@
 package org.example.travelingapp.data.repository
 
+import com.google.gson.Gson
+import io.mockk.MockKMatcherScope
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.coVerifyOrder
@@ -90,6 +92,41 @@ class OfflineFirstDestinationRepositoryTest {
     }
 
     @Test
+    fun `syncDestinations stores the destinations of every page at once`() = runTest {
+        coEvery { syncManager.pendingEntityIds("Destination") } returns emptyList()
+        coEvery { api.getDestinations(any(), page(1)) } returns pageResponse("d-1", "d-2", total = 3)
+        coEvery { api.getDestinations(any(), page(2)) } returns pageResponse("d-3", total = 3)
+
+        repository.syncDestinations()
+
+        val expected = listOf("d-1", "d-2", "d-3").map { entity.copy(id = it) }
+        coVerify(exactly = 1) { destinationDao.replaceRemote(expected, emptyList()) }
+        coVerify(exactly = 2) { api.getDestinations(any(), any()) }
+    }
+
+    @Test
+    fun `syncDestinations stops when a page is empty although the total is higher`() = runTest {
+        coEvery { syncManager.pendingEntityIds("Destination") } returns emptyList()
+        coEvery { api.getDestinations(any(), page(1)) } returns pageResponse("d-1", total = 5)
+        coEvery { api.getDestinations(any(), page(2)) } returns pageResponse(total = 5)
+
+        repository.syncDestinations()
+
+        coVerify { destinationDao.replaceRemote(listOf(entity), emptyList()) }
+    }
+
+    @Test
+    fun `syncDestinations keeps the stored destinations when a later page fails`() = runTest {
+        coEvery { api.getDestinations(any(), page(1)) } returns pageResponse("d-1", total = 2)
+        coEvery { api.getDestinations(any(), page(2)) } returns Response.error(500, "".toResponseBody())
+
+        val result = runCatching { repository.syncDestinations() }
+
+        assertTrue(result.exceptionOrNull() is HttpException)
+        coVerify(exactly = 0) { destinationDao.replaceRemote(any(), any()) }
+    }
+
+    @Test
     fun `syncDestinations keeps the stored destinations on HTTP errors`() = runTest {
         coEvery { api.getDestinations(any(), any()) } returns Response.error(500, "".toResponseBody())
 
@@ -149,4 +186,13 @@ class OfflineFirstDestinationRepositoryTest {
             syncManager.enqueue("DELETE", "Destination", "d-1", null)
         }
     }
+
+    /** Pages need a fixed order; otherwise the API could repeat or skip destinations between them. */
+    private fun MockKMatcherScope.page(index: Int) =
+        match<Map<String, String>> { it["pageIndex"] == "$index" && it["orderBy"] == "Id" }
+
+    private fun pageResponse(vararg ids: String, total: Int): Response<DestinationListResponse> = Response.success(
+        Gson().fromJson("""{"count":$total}""", DestinationListResponse::class.java)
+            .apply { data = ids.map { dto.copy(id = it) } }
+    )
 }

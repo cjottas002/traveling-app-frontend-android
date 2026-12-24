@@ -7,7 +7,9 @@ import kotlinx.coroutines.runBlocking
 import org.example.travelingapp.domain.entities.Session
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -18,6 +20,20 @@ class SessionDataStoreTest {
 
     @After
     fun tearDown() = runBlocking { sessionDataStore.clearSession() }
+
+    @Test
+    fun hasOnlineSession_needsATokenIssuedByTheApi() = runBlocking {
+        sessionDataStore.clearSession()
+        assertFalse(sessionDataStore.hasOnlineSession())
+
+        sessionDataStore.saveSession(Session(Session.OFFLINE_TOKEN, "admin", "Admin"))
+        assertFalse(sessionDataStore.hasOnlineSession())
+
+        sessionDataStore.saveToken("jwt")
+        assertTrue(sessionDataStore.hasOnlineSession())
+        assertEquals("admin", sessionDataStore.fetchUsername())
+        assertEquals("Admin", sessionDataStore.role.first())
+    }
 
     @Test
     fun saveSession_doesNotInheritTheRoleOfThePreviousUser() = runBlocking {

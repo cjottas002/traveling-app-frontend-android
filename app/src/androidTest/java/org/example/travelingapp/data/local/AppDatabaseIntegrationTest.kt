@@ -8,6 +8,7 @@ import kotlinx.coroutines.runBlocking
 import org.example.travelingapp.data.local.daos.TransportDao
 import org.example.travelingapp.data.local.daos.UserDao
 import org.example.travelingapp.data.local.entities.DestinationEntity
+import org.example.travelingapp.data.local.entities.PendingOperationEntity
 import org.example.travelingapp.data.local.entities.TransportEntity
 import org.example.travelingapp.data.local.entities.UserEntity
 import org.junit.After
@@ -71,6 +72,25 @@ class AppDatabaseIntegrationTest {
         val stored = dao.getAll().first().associate { it.id to it.name }
         assertEquals(mapOf("seed" to "Atlas", "new" to "Atlas", "pending" to "Edited here"), stored)
     }
+
+    @Test
+    fun pendingOperationDao_keepsTheOrderOfTheQueue() = runBlocking {
+        val dao = database.pendingOperationDao()
+        dao.insert(operation("second", createdAt = 2L))
+        dao.insert(operation("first", createdAt = 1L))
+        dao.insert(operation("third", createdAt = 3L))
+        assertEquals(3, dao.observeCount().first())
+
+        dao.deleteById(dao.getAll().first().id)
+
+        assertEquals(listOf("second", "third"), dao.getAll().map { it.entityId })
+        assertEquals(2, dao.observeCount().first())
+    }
+
+    private fun operation(entityId: String, createdAt: Long) =
+        PendingOperationEntity(
+            operationType = "CREATE", entityType = "Destination", entityId = entityId, payload = "{}", createdAt = createdAt
+        )
 
     private fun destination(id: String, name: String = "Atlas", imageUrl: String = "https://img") =
         DestinationEntity(id, name, "", "Morocco", imageUrl, "mountain", "", 1L, 1L)

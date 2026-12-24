@@ -52,6 +52,24 @@ class HttpHotelRepositoryTest {
     }
 
     @Test
+    fun listHotels_returnsEmptyList_whenThereAreNoResults() = runBlocking {
+        val repository = HttpHotelRepository(
+            FakeHotelApi { Response.success(HotelResponse(totalCount = 0, results = null, pagination = null)) }
+        )
+
+        assertTrue(repository.listHotels().isEmpty())
+    }
+
+    @Test
+    fun listHotels_returnsFailure_whenBodyIsEmpty() = runBlocking {
+        val repository = HttpHotelRepository(FakeHotelApi { Response.success(null) })
+
+        val result = runCatching { repository.listHotels() }
+
+        assertEquals("Empty response", result.exceptionOrNull()?.message)
+    }
+
+    @Test
     fun listHotels_wrapsException_whenServiceThrows() = runBlocking {
         val repository = HttpHotelRepository(
             FakeHotelApi { throw RuntimeException("timeout") }

@@ -1,7 +1,6 @@
 package org.example.travelingapp.ui.screens.transport
 
 import android.widget.Toast
-import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -170,21 +169,6 @@ private fun TransportRow(transport: Transport, onClick: () -> Unit) {
             style = MaterialTheme.typography.labelSmall.copy(fontFamily = TravelMonoFamily),
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-    }
-}
-
-private enum class TransportMode(@param:StringRes val labelRes: Int) {
-    Flight(R.string.transport_filter_flights),
-    Train(R.string.transport_filter_trains),
-    Bus(R.string.transport_filter_buses)
-}
-
-private fun Transport.mode(): TransportMode {
-    val routeText = name.lowercase()
-    return when {
-        routeText.contains("train") || routeText.contains("tren") -> TransportMode.Train
-        routeText.contains("bus") || routeText.contains("coach") -> TransportMode.Bus
-        else -> TransportMode.Flight
     }
 }
 
