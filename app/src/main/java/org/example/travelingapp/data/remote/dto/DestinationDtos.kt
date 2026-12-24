@@ -35,7 +35,3 @@ data class DestinationDto(
 class DestinationResponse : FrameworkResponse<DestinationDto>()
 
 class DestinationListResponse : FrameworkListResponse<DestinationDto>()
-
-class DestinationRequest : FrameworkRequest() {
-    var category: String? = null
-}

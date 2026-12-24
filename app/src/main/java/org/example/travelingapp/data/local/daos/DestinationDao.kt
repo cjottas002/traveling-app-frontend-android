@@ -10,15 +10,11 @@ import org.example.travelingapp.data.local.entities.DestinationEntity
 
 @Dao
 interface DestinationDao {
-
     @Query("SELECT * FROM destinations ORDER BY name ASC")
     fun getAll(): Flow<List<DestinationEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(destinations: List<DestinationEntity>)
-
-    @Query("DELETE FROM destinations")
-    suspend fun deleteAll()
 
     @Query("DELETE FROM destinations WHERE imageUrl NOT LIKE 'local:%' AND id NOT IN (:keptIds)")
     suspend fun deleteRemoteExcept(keptIds: List<String>)

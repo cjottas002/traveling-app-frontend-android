@@ -11,7 +11,7 @@ import org.example.travelingapp.data.mapper.toEntity
 import org.example.travelingapp.data.mapper.toUpdateRequest
 import org.example.travelingapp.data.remote.api.DestinationApi
 import org.example.travelingapp.data.remote.dto.DestinationListResponse
-import org.example.travelingapp.data.remote.dto.DestinationRequest
+import org.example.travelingapp.data.remote.dto.FrameworkRequest
 import org.example.travelingapp.data.remote.dto.toQueryMap
 import org.example.travelingapp.data.sync.SyncManager
 import org.example.travelingapp.domain.entities.Destination
@@ -82,11 +82,7 @@ class OfflineFirstDestinationRepository @Inject constructor(
     }
 
     private suspend fun fetchPage(pageIndex: Int): DestinationListResponse {
-        val request = DestinationRequest().apply {
-            this.pageIndex = pageIndex
-            pageSize = SYNC_PAGE_SIZE
-            orderBy = "Id"
-        }
+        val request = FrameworkRequest(pageIndex = pageIndex, pageSize = SYNC_PAGE_SIZE, orderBy = "Id")
         val response = api.getDestinations(bearerToken(), request.toQueryMap())
         return response.body() ?: throw HttpException(response)
     }

@@ -40,7 +40,6 @@
 
     <!-- Login · core states + links -->
     <string name="login_failed">Error al iniciar sesión</string>
-    <string name="login_offline_not_available">Sin conexión a internet. El inicio de sesión sin conexión no está disponible aún.</string>
     <string name="forgot_password">¿Olvidaste tu contraseña? <b>Recuperar</b></string>
     <string name="create_account_text">¿No tienes cuenta? <b>Regístrate</b></string>
 
@@ -61,7 +60,6 @@
 
     <!-- Register · core states + links -->
     <string name="already_have_account">¿Ya tienes cuenta? <b>Inicia sesión</b></string>
-    <string name="privacy_policy">Al registrarte aceptas nuestros <b>Términos</b> y <b>Política de privacidad</b></string>
     <string name="register_password_rules">Mínimo 8 caracteres, con una mayúscula, una minúscula y un número</string>
     <string name="register_error_empty_fields">Completa todos los campos</string>
     <string name="register_error_passwords_dont_match">Las contraseñas no coinciden</string>
@@ -78,13 +76,7 @@
     <string name="forgot_password_sent_title">Enlace enviado</string>
     <string name="forgot_password_sent_body">Revisa tu correo y usa el enlace de recuperación para elegir una nueva contraseña.</string>
 
-    <string name="beach_vacation">Vacaciones en la playa</string>
-    <string name="upcoming_meetups">Próximos encuentros</string>
-    <string name="eurodisney">Eurodisney</string>
     <string name="rent_a_car">Alquilar coche</string>
-    <string name="usa_los_angeles">EE.UU., Los Ángeles – 2 semanas</string>
-    <string name="city_of_los_angeles">Ciudad de Los Ángeles</string>
-    <string name="maldives_3_weeks">Maldivas – 3 semanas</string>
     <string name="tab_explore">Explorar</string>
     <string name="tab_transport">Transporte</string>
     <string name="tab_hotels">Hoteles</string>

@@ -40,7 +40,6 @@
 
     <!-- Login · core states + links -->
     <string name="login_failed">Login failed</string>
-    <string name="login_offline_not_available">No internet connection. Offline login is not available yet.</string>
     <string name="forgot_password">Forgot password? <b>Get new</b></string>
     <string name="create_account_text">Don\'t have an account? <b>Sign up</b></string>
 
@@ -61,7 +60,6 @@
 
     <!-- Register · core states + links -->
     <string name="already_have_account">Already have an account? <b>Log in</b></string>
-    <string name="privacy_policy">By signing up you agree to our <b>Terms</b> and <b>Privacy Policy</b></string>
     <string name="register_password_rules">At least 8 characters, with an uppercase letter, a lowercase letter and a number</string>
     <string name="register_error_empty_fields">Please fill in all fields</string>
     <string name="register_error_passwords_dont_match">Passwords don\'t match</string>
@@ -100,12 +98,6 @@
     <string name="home_section_nearby">Near you</string>
     <string name="home_view_all">View all →</string>
     <string name="no_destinations">No destinations yet.</string>
-    <string name="beach_vacation">Beach vacation</string>
-    <string name="upcoming_meetups">Upcoming meetups</string>
-    <string name="eurodisney">Eurodisney</string>
-    <string name="usa_los_angeles">USA, Los Angeles - 2 weeks</string>
-    <string name="city_of_los_angeles">City of Los Angeles</string>
-    <string name="maldives_3_weeks">Maldives - 3 weeks</string>
 
     <!-- Hotel tab -->
     <string name="hotels_kicker">Stay</string>

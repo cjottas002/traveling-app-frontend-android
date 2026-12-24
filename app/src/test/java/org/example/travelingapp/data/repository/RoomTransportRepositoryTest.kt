@@ -34,11 +34,5 @@ class RoomTransportRepositoryTest {
         val flow: Flow<List<TransportEntity>>
     ) : TransportDao {
         override fun getAllTransports(): Flow<List<TransportEntity>> = flow
-        override suspend fun getAllTransportsOnce(): List<TransportEntity> = flow.first()
-        override suspend fun insertAll(transports: List<TransportEntity>) = Unit
-        override suspend fun insert(transport: TransportEntity) = Unit
-        override suspend fun update(transport: TransportEntity) = Unit
-        override suspend fun delete(transport: TransportEntity) = Unit
-        override suspend fun deleteAll() = Unit
     }
 }

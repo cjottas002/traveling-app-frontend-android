@@ -15,7 +15,6 @@ import org.example.travelingapp.ui.theme.Dimens
  *
  * Note: the Meridian doc proposes a bottom-sheet variant for richer dialogs,
  * but for simple confirm/cancel flows AlertDialog is the right primitive.
- * Will introduce a `TravelSheetDialog` later if a screen needs it.
  */
 @Composable
 fun TravelDialog(

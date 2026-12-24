@@ -39,8 +39,7 @@ class DatabaseSeederTest {
     @Test
     fun onOpen_repairsTheImagesStoredByAnotherBuild() {
         withDatabase { database ->
-            val transports = database.transportDao().getAllTransports().first()
-            transports.forEach { database.transportDao().update(it.copy(imageRes = -1)) }
+            database.openHelper.writableDatabase.execSQL("UPDATE transports SET imageRes = -1")
         }
 
         withDatabase { database ->

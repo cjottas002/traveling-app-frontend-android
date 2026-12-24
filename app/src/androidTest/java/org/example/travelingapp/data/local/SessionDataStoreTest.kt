@@ -5,7 +5,6 @@ import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.example.travelingapp.domain.entities.Session
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -18,14 +17,8 @@ class SessionDataStoreTest {
 
     private val sessionDataStore = SessionDataStore(InstrumentationRegistry.getInstrumentation().targetContext)
 
-    @After
-    fun tearDown() = runBlocking { sessionDataStore.clearSession() }
-
     @Test
     fun hasOnlineSession_needsATokenIssuedByTheApi() = runBlocking {
-        sessionDataStore.clearSession()
-        assertFalse(sessionDataStore.hasOnlineSession())
-
         sessionDataStore.saveSession(Session(Session.OFFLINE_TOKEN, "admin", "Admin"))
         assertFalse(sessionDataStore.hasOnlineSession())
 

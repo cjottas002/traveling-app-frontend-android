@@ -99,10 +99,6 @@ android {
     }
 }
 
-ksp {
-    arg("room.schemaLocation", "$projectDir/schemas")
-}
-
 kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_11)
@@ -129,9 +125,6 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
 
-    // Adaptive / WindowSizeClass
-    implementation(libs.androidx.material3.window.size)
-
     // DataStore
     implementation(libs.androidx.datastore.preferences)
 
@@ -151,10 +144,9 @@ dependencies {
     implementation(libs.androidx.ui.text.google.fonts)
     implementation(libs.material.icons.extended)
 
-    // Images and animations
+    // Images
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
-    implementation(libs.lottie.compose)
 
     testImplementation(libs.junit)
     testImplementation(libs.mockk)

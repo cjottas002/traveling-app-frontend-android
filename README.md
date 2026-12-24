@@ -1,6 +1,6 @@
 # TravelingApp - Android
 
-Aplicacion nativa Android para la gestion de viajes: busqueda y reserva de hoteles, alquiler de coches, gestion de transportes y catalogo de destinos. Soporta sesion con roles (cliente / negocio) y modo offline con sincronizacion en background.
+Aplicacion nativa Android para la gestion de viajes: busqueda y reserva de hoteles, alquiler de coches, gestion de transportes y catalogo de destinos. Soporta sesion con roles (administrador / cliente) y modo offline con sincronizacion en background.
 
 ## Stack tecnologico
 
@@ -8,7 +8,7 @@ Aplicacion nativa Android para la gestion de viajes: busqueda y reserva de hotel
 |---|---|---|
 | Kotlin | 2.4.21 | Lenguaje principal (100%) |
 | Jetpack Compose (BOM) | 2026.12.00 | UI declarativa |
-| Material 3 | via BOM | Sistema de diseño (envuelto en wrappers Travel/App) |
+| Material 3 | via BOM | Sistema de diseño (envuelto en wrappers `Travel*`) |
 | Navigation Compose | 2.10.2 | Navegacion entre pantallas con rutas tipadas (kotlinx-serialization) |
 | Hilt | 2.61 | Inyeccion de dependencias |
 | Hilt Work | 1.4.0 | Workers inyectables con Hilt |
@@ -20,7 +20,6 @@ Aplicacion nativa Android para la gestion de viajes: busqueda y reserva de hotel
 | OkHttp MockWebServer | 5.5.1 | Tests de capa de red |
 | DataStore Preferences | 1.3.0 | Estado de onboarding y token de sesion |
 | Coil | 3.7.0 | Carga de imagenes |
-| Lottie Compose | 6.7.1 | Animaciones |
 | Material Icons Extended | 1.7.8 | Iconografia |
 | MockK | 1.14.13 | Mocks en unit tests |
 | JaCoCo | 0.8.16 | Cobertura de tests |
@@ -40,7 +39,7 @@ app/src/main/java/org/example/travelingapp/
 │   ├── remote/
 │   │   ├── api/          # Interfaces de Retrofit
 │   │   ├── dto/          # Peticiones y respuestas, agrupadas por funcionalidad
-│   │   └── network/      # AndroidNetworkChecker
+│   │   └── network/      # AndroidNetworkChecker y TokenAuthenticator
 │   ├── repository/       # Implementaciones de los repositorios
 │   └── sync/             # SyncManager y SyncWorker (outbox)
 ├── di/                   # NetworkModule, DatabaseModule, RepositoryModule
@@ -90,32 +89,32 @@ Screen -> ViewModel -> UseCase -> Repository (domain) -> implementacion (data) -
 
 En `app/src/main/java/.../ui/components/` viven los wrappers que las pantallas deben consumir en lugar de Material 3 directamente:
 
-- Botones: `TravelPrimaryButton`, `TravelSecondaryButton`, `TravelTextButton`, `TravelLinkButton`, `AppIconButton`
-- Texto e inputs: `AppText`, `AppTextField`
-- Estructura: `AppToolBar`, `AppSpacer`, `TravelCard`
-- Estado y feedback: `LoaderData`, `PagerIndicator`
-- Multimedia: `AppImages`
+- Botones: `TravelPrimaryButton`, `TravelSecondaryButton`, `TravelTextButton`, `TravelLinkButton`, `TravelIconButton`, `TravelFab`
+- Texto y entradas: `TravelText`, `TravelTextField`, `TravelDropdown`, `TravelCheckbox`, `TravelFilterChip`
+- Estructura: `TravelScaffold`, `TravelToolBar`, `TravelBottomBar`, `TravelHairlineRow`, `TravelVerticalSpacer`
+- Contenido: `TravelEditorialBlock`, `TravelBrandMark`, `TravelPagerIndicator`
+- Estado y avisos: `TravelLoader`, `TravelEmptyState`, `TravelInlineBanner`, `TravelDialog`
 
 Cada wrapper consume tokens centralizados de `ui/theme/Dimens.kt` (espaciado, radios, tamaños) y la paleta de `ui/theme/Color.kt`. La regla es: **si necesitas un componente nuevo, primero se crea el wrapper con su `@Preview` y despues se usa en la pantalla**.
 
-> Estado actual: la cobertura de wrappers no es total. Algunos features todavia importan Material 3 directamente para `Scaffold`, `AlertDialog`, `Checkbox`, `CircularProgressIndicator`, `FloatingActionButton`, `NavigationBar`, etc. Se iran sustituyendo conforme se toquen esas pantallas.
+> Estado actual: algunas pantallas todavia usan directamente `Text`, `Icon`, `Surface` y `PullToRefreshBox` de Material 3.
 
 ## Modo offline y sincronizacion
 
 El proyecto implementa un **Outbox Pattern** para garantizar que las operaciones del usuario no se pierdan sin conexion:
 
-1. La capa `data/repository/*` escribe primero en la base de datos local (Room).
-2. Si no hay red, la operacion se persiste como `PendingOperationEntity` en la cola de outbox.
+1. `OfflineFirstDestinationRepository` escribe primero en la base de datos local (Room).
+2. Cada cambio se guarda ademas como `PendingOperationEntity` en la cola de outbox, haya o no conexion.
 3. `SyncManager` programa un `SyncWorker` (WorkManager) con restriccion de red.
-4. Cuando vuelve la conectividad, el worker drena la outbox contra la API y reconcilia estados.
+4. Con conexion, el worker envia la cola a la API en orden. Reintenta los errores temporales y descarta lo que la API nunca aceptaria.
 
-`NetworkChecker` (implementado por `AndroidNetworkChecker`) decide si una llamada va directa a la API o pasa por la cola.
+La pantalla de perfil muestra los cambios pendientes y, mediante `NetworkChecker`, si hay conexion.
 
 ## Autenticacion y roles
 
 - Login y registro contra la API via `AccountApi`.
 - Token persistido en DataStore (`SessionDataStore`).
-- Roles soportados: **cliente** y **negocio**, lo que condiciona la navegacion y las acciones disponibles tras login.
+- Roles: `Admin`, que puede crear, editar y borrar destinos, y `Customer`, que solo los consulta.
 - El token caducado se renueva solo (`TokenAuthenticator`), con las credenciales del ultimo login, que se guardan unicamente en memoria.
 - `PasswordHasher` (`data/local`) guarda el hash de la password para poder entrar sin conexion.
 
@@ -124,7 +123,7 @@ El proyecto implementa un **Outbox Pattern** para garantizar que las operaciones
 `Route.kt` define las rutas como `sealed interface Route` con `@Serializable` (kotlinx-serialization), de forma que Navigation Compose las consume tipadas:
 
 ```
-Splash -> Onboarding -> Login | Register -> Home -> { RentCar, DestinationDetail(id), CreateDestination }
+Splash -> Onboarding -> Login | Register | ForgotPassword -> Home -> { RentCar, DestinationDetail(id), CreateDestination }
 ```
 
 Un unico `NavHost` vive en `ui/navigation/TravelingNavigation.kt`.
@@ -138,7 +137,7 @@ Un unico `NavHost` vive en `ui/navigation/TravelingNavigation.kt`.
 ./gradlew sonar                       # analisis SonarQube (requiere SONAR_HOST_URL, SONAR_TOKEN)
 ```
 
-El umbral minimo de cobertura de linea esta en `gradle.properties` bajo `quality.minLineCoverage` (por defecto 0.08, ajustable). La regla rompe el build si no se cumple.
+El umbral minimo de cobertura de linea esta en `gradle.properties` bajo `quality.minLineCoverage` (0.90). La regla rompe el build si no se cumple.
 
 Las exclusiones de cobertura (UI, Hilt generado, datastore, DAOs, etc.) estan documentadas en `app/build.gradle.kts` -> `jacocoExclusions`.
 
@@ -155,8 +154,8 @@ Estructura de tests siempre con patron **AAA** (Arrange / Act / Assert) en bloqu
 
 ## Requisitos
 
-- Android Studio **Ladybug** o superior.
-- JDK **11**.
+- Una version de Android Studio compatible con **AGP 9.5**.
+- JDK **21** para Gradle, que lo descarga si no esta instalado. El codigo se compila para Java 11.
 - Android SDK **37.2** instalado.
 - Dispositivo fisico o emulador con **API 29+** (Android 10).
 - API accesible. Las URLs se separan por tipo de build:
@@ -200,17 +199,14 @@ Esto permite tener instaladas a la vez la app de desarrollo y la de produccion e
 
 | Idioma | Recurso |
 |---|---|
-| Español (por defecto) | `**/res/values/strings.xml` |
-| Ingles | `**/res/values-es/strings.xml` |
+| Ingles (por defecto) | `app/src/main/res/values/strings.xml` |
+| Español | `app/src/main/res/values-es/strings.xml` |
 
 Todos los textos estan en un `strings.xml` por idioma. El idioma se selecciona desde los ajustes del sistema operativo.
 
 ## Permisos declarados
 
-- `INTERNET`, `ACCESS_NETWORK_STATE` — para Retrofit y el `NetworkChecker`.
-- `CAMERA` — captura de imagenes (perfil, comprobantes).
-- `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION` — ubicacion para destinos cercanos.
-- `WRITE_EXTERNAL_STORAGE` — solo hasta API 28 (declarado con `maxSdkVersion`).
+- `INTERNET` y `ACCESS_NETWORK_STATE`, para llamar a la API y saber si hay conexion.
 
 ## Autor
 

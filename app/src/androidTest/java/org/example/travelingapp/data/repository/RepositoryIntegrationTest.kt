@@ -6,7 +6,6 @@ import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.example.travelingapp.data.local.AppDatabase
-import org.example.travelingapp.data.local.entities.TransportEntity
 import org.example.travelingapp.data.remote.api.AccountApi
 import org.example.travelingapp.data.remote.dto.LoginDto
 import org.example.travelingapp.data.remote.dto.LoginRequest
@@ -44,11 +43,8 @@ class RepositoryIntegrationTest {
 
     @Test
     fun transportRepository_readsItemsStoredInDao() = runBlocking {
-        database.transportDao().insertAll(
-            listOf(
-                TransportEntity(name = "Bus", imageRes = 1, price = "\$10/day"),
-                TransportEntity(name = "Car", imageRes = 2, price = "\$50/day")
-            )
+        database.openHelper.writableDatabase.execSQL(
+            "INSERT INTO transports (name, imageRes, price) VALUES ('Bus', 1, '10 €'), ('Car', 2, '50 €')"
         )
 
         val result = transportRepository.observeTransports().first()
