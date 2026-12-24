@@ -31,7 +31,11 @@ fun String.asBuildConfigString(): String =
 
 android {
     namespace = "org.example.travelingapp"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = "org.example.travelingapp"
@@ -134,6 +138,7 @@ dependencies {
     // Retrofit
     implementation(libs.retrofit)
     implementation(libs.converter.gson)
+    implementation(libs.okhttp)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -148,6 +153,7 @@ dependencies {
 
     // Images and animations
     implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
     implementation(libs.lottie.compose)
 
     testImplementation(libs.junit)

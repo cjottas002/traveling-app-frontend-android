@@ -6,25 +6,25 @@ Aplicacion nativa Android para la gestion de viajes: busqueda y reserva de hotel
 
 | Tecnologia | Version | Uso |
 |---|---|---|
-| Kotlin | 2.2.10 | Lenguaje principal (100%) |
-| Jetpack Compose (BOM) | 2026.02.00 | UI declarativa |
+| Kotlin | 2.4.21 | Lenguaje principal (100%) |
+| Jetpack Compose (BOM) | 2026.12.00 | UI declarativa |
 | Material 3 | via BOM | Sistema de diseño (envuelto en wrappers Travel/App) |
-| Navigation Compose | 2.9.7 | Navegacion entre pantallas con rutas tipadas (kotlinx-serialization) |
-| Hilt | 2.59.2 | Inyeccion de dependencias |
-| Hilt Work | 1.2.0 | Workers inyectables con Hilt |
-| KSP | 2.3.6 | Procesador de anotaciones (Hilt, Room) |
-| Room | 2.8.4 | Cache offline y outbox de operaciones pendientes |
-| WorkManager | 2.10.1 | Sincronizacion offline -> online en background |
+| Navigation Compose | 2.10.2 | Navegacion entre pantallas con rutas tipadas (kotlinx-serialization) |
+| Hilt | 2.61 | Inyeccion de dependencias |
+| Hilt Work | 1.4.0 | Workers inyectables con Hilt |
+| KSP | 2.3.16 | Procesador de anotaciones (Hilt, Room) |
+| Room | 2.8.5 | Cache offline y outbox de operaciones pendientes |
+| WorkManager | 2.12.0 | Sincronizacion offline -> online en background |
 | Retrofit | 3.0.0 | Cliente HTTP contra la API y mocks |
 | Gson Converter | 3.0.0 | Serializacion JSON para Retrofit |
-| OkHttp MockWebServer | 4.12.0 | Tests de capa de red |
-| DataStore Preferences | 1.2.0 | Estado de onboarding y token de sesion |
-| Coil | 2.7.0 | Carga de imagenes |
+| OkHttp MockWebServer | 5.5.1 | Tests de capa de red |
+| DataStore Preferences | 1.3.0 | Estado de onboarding y token de sesion |
+| Coil | 3.7.0 | Carga de imagenes |
 | Lottie Compose | 6.7.1 | Animaciones |
 | Material Icons Extended | 1.7.8 | Iconografia |
-| MockK | 1.13.16 | Mocks en unit tests |
-| JaCoCo | 0.8.13 | Cobertura de tests |
-| SonarQube | 7.2.2 | Analisis estatico y calidad |
+| MockK | 1.14.13 | Mocks en unit tests |
+| JaCoCo | 0.8.16 | Cobertura de tests |
+| SonarQube | 7.6.0 | Analisis estatico y calidad |
 | Gradle AGP | 9.5.3 | Build system |
 
 Arquitectura: **un unico modulo `:app` organizado por capas** (`data`, `di`, `domain` y `ui`), con MVVM, casos de uso y una carpeta por pantalla.
@@ -156,7 +156,7 @@ Estructura de tests siempre con patron **AAA** (Arrange / Act / Assert) en bloqu
 
 - Android Studio **Ladybug** o superior.
 - JDK **11**.
-- Android SDK **36** instalado.
+- Android SDK **37.2** instalado.
 - Dispositivo fisico o emulador con **API 29+** (Android 10).
 - API accesible. Las URLs se separan por tipo de build:
 

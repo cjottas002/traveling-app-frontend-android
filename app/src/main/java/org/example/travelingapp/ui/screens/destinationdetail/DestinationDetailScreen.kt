@@ -33,7 +33,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import coil.compose.AsyncImage
+import coil3.compose.AsyncImage
 import org.example.travelingapp.R
 import org.example.travelingapp.domain.entities.DestinationCategories
 import org.example.travelingapp.domain.entities.DestinationDraft
@@ -52,12 +52,7 @@ import org.example.travelingapp.ui.theme.Dimens
 import org.example.travelingapp.ui.theme.TravelingAppTheme
 
 @Composable
-fun DestinationDetailScreen(
-    destinationId: String,
-    isAdmin: Boolean,
-    onBack: () -> Unit,
-    viewModel: DestinationDetailViewModel = hiltViewModel()
-) {
+fun DestinationDetailScreen(destinationId: String, isAdmin: Boolean, onBack: () -> Unit, viewModel: DestinationDetailViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
     var showDeleteDialog by remember { mutableStateOf(false) }

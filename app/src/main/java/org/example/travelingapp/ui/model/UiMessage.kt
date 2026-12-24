@@ -16,9 +16,10 @@ sealed interface UiMessage {
     }
 }
 
-fun Throwable.toUiMessage(@StringRes fallbackResourceId: Int): UiMessage =
-    if (this is RejectedOperationException && message.isNotBlank()) {
+fun Throwable.toUiMessage(@StringRes fallbackResourceId: Int): UiMessage {
+    return if (this is RejectedOperationException && message.isNotBlank()) {
         UiMessage.Text(message)
     } else {
         UiMessage.Resource(fallbackResourceId)
     }
+}

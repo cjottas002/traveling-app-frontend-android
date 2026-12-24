@@ -12,19 +12,10 @@ import org.example.travelingapp.domain.repositories.SessionRepository
 import javax.inject.Inject
 
 @HiltViewModel
-class AppStateViewModel @Inject constructor(
-    onboardingRepository: OnboardingRepository,
-    sessionRepository: SessionRepository,
-) : ViewModel() {
+class AppStateViewModel @Inject constructor(onboardingRepository: OnboardingRepository, sessionRepository: SessionRepository) : ViewModel() {
 
-    val state: StateFlow<AppUiState> = combine(
-        onboardingRepository.isCompleted,
-        sessionRepository.role,
-    ) { isOnboardingCompleted, role ->
-        AppUiState(
-            isOnboardingCompleted = isOnboardingCompleted,
-            isAdmin = role.equals(ADMIN_ROLE, ignoreCase = true),
-        )
+    val state: StateFlow<AppUiState> = combine(onboardingRepository.isCompleted, sessionRepository.role) { isOnboardingCompleted, role ->
+        AppUiState(isOnboardingCompleted = isOnboardingCompleted, isAdmin = role.equals(ADMIN_ROLE, ignoreCase = true))
     }.stateIn(viewModelScope, SharingStarted.Eagerly, AppUiState())
 
     private companion object {
