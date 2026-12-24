@@ -1,5 +1,4 @@
 pluginManagement {
-    includeBuild("build-logic")
     repositories {
         google {
             content {
@@ -25,13 +24,3 @@ dependencyResolutionManagement {
 
 rootProject.name = "TravelingApp"
 include(":app")
-include(":core:common")
-include(":core:network")
-include(":core:database")
-include(":core:datastore")
-include(":core:ui")
-include(":domain")
-include(":data")
-include(":feature:auth")
-include(":feature:home")
-include(":feature:onboarding")

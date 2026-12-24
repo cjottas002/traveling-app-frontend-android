@@ -1,4 +1,212 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">TravelingApp</string>
+
+    <string name="next">Next</string>
+    <string name="login">Log in</string>
+    <string name="skip">Skip</string>
+    <string name="content_description_go_back">Go back</string>
+
+    <!-- CTA específico de onboarding (slide 1) -->
+    <string name="onboarding_get_started">Empezar</string>
+
+    <!-- Slide 1 · Discover -->
+    <string name="onboarding1_tag">Sáhara · Erg Chebbi</string>
+    <string name="onboarding1_step">Descubre</string>
+    <string name="onboarding1_title">Descubre lo que</string>
+    <string name="onboarding1_title_accent">aún no buscas.</string>
+    <string name="onboarding1_main_text">Una curaduría de viajes pequeños, lentos y bien escritos.</string>
+
+    <!-- Slide 2 · Reserve -->
+    <string name="onboarding2_tag">Atlas · Marruecos</string>
+    <string name="onboarding2_step">Reserva</string>
+    <string name="onboarding2_title">Reserva con</string>
+    <string name="onboarding2_title_accent">sentido.</string>
+    <string name="onboarding2_main_text">Hoteles, transportes y rutas curados por viajeros con criterio. Cero comisiones ocultas, todo en una vista.</string>
+
+    <!-- Slide 3 · Begin -->
+    <string name="onboarding3_tag">Chefchaouen · Rif</string>
+    <string name="onboarding3_step">Empieza</string>
+    <string name="onboarding3_title">Empieza\ncuando</string>
+    <string name="onboarding3_title_accent">quieras.</string>
+    <string name="onboarding3_main_text">Tu primera reserva está a un toque. Sin compromiso, sin fricción.</string>
+
+    <!-- Login · editorial -->
+    <string name="login_kicker">Sign in</string>
+    <string name="login_title">Welcome</string>
+    <string name="login_title_accent">back.</string>
+    <string name="login_subtitle">Pick up where you left off. Your bookings, in sync.</string>
+    <string name="login_action">Sign in</string>
+
+    <!-- Login · core states + links -->
+    <string name="login_failed">Login failed</string>
+    <string name="login_offline_not_available">No internet connection. Offline login is not available yet.</string>
+    <string name="forgot_password">Forgot password? <b>Get new</b></string>
+    <string name="create_account_text">Don\'t have an account? <b>Sign up</b></string>
+
+    <!-- Form fields -->
+    <string name="username">Username</string>
+    <string name="password">Password</string>
+    <string name="confirm_password">Confirm password</string>
+    <string name="email">Email</string>
+    <string name="passwords_dont_match">Passwords don\'t match</string>
+
+    <!-- Register · editorial -->
+    <string name="register_kicker">Create account</string>
+    <string name="register_title">Let\'s start with</string>
+    <string name="register_title_accent">your name.</string>
+    <string name="register_subtitle">It will take less than a minute.</string>
+    <string name="register_action">Create account</string>
+    <string name="register_step_meta">Step 1 of 1 · Account</string>
+
+    <!-- Register · core states + links -->
+    <string name="already_have_account">Already have an account? <b>Log in</b></string>
+    <string name="privacy_policy">By signing up you agree to our <b>Terms</b> and <b>Privacy Policy</b></string>
+    <string name="register_error_empty_fields">Please fill in all fields</string>
+    <string name="register_error_passwords_dont_match">Passwords don\'t match</string>
+    <string name="accept_terms">I accept the terms of service and privacy policy.</string>
+
+    <!-- Forgot password · editorial -->
+    <string name="forgot_password_kicker">Forgot password</string>
+    <string name="forgot_password_title">We will send</string>
+    <string name="forgot_password_title_accent">a link.</string>
+    <string name="forgot_password_subtitle">It should arrive in less than a minute. Check spam too.</string>
+    <string name="forgot_password_step_meta">Access · Recovery</string>
+    <string name="forgot_password_send_action">Send link</string>
+    <string name="forgot_password_resend_action">Resend link</string>
+    <string name="forgot_password_sent_title">Link sent</string>
+    <string name="forgot_password_sent_body">Check your inbox and use the recovery link to choose a new password.</string>
+
+    <!-- Bottom navigation tabs -->
+    <string name="tab_explore">Explore</string>
+    <string name="tab_transport">Move</string>
+    <string name="tab_hotels">Hotels</string>
+    <string name="tab_profile">Me</string>
+
+    <!-- Home / Explore tab -->
+    <string name="greeting_morning">Good morning</string>
+    <string name="greeting_afternoon">Good afternoon</string>
+    <string name="greeting_evening">Good evening</string>
+    <string name="greeting_default">Hello</string>
+    <string name="home_kicker">This week</string>
+    <string name="home_title">Picked</string>
+    <string name="home_title_accent">for you.</string>
+    <string name="home_selected_count">%1$d selected destinations</string>
+    <string name="home_section_services">Trip services</string>
+    <string name="home_rentcar_title">Car rental</string>
+    <string name="home_rentcar_meta">Available at destination · from €10/day</string>
+    <string name="home_rentcar_action">Open</string>
+    <string name="home_section_nearby">Near you</string>
+    <string name="home_view_all">View all →</string>
+    <string name="no_destinations">No destinations yet.</string>
+    <string name="beach_vacation">Beach vacation</string>
+    <string name="upcoming_meetups">Upcoming meetups</string>
+    <string name="eurodisney">Eurodisney</string>
+    <string name="usa_los_angeles">USA, Los Angeles - 2 weeks</string>
+    <string name="city_of_los_angeles">City of Los Angeles</string>
+    <string name="maldives_3_weeks">Maldives - 3 weeks</string>
+
+    <!-- Hotel tab -->
+    <string name="hotels_kicker">Stay</string>
+    <string name="hotels_title">Where you</string>
+    <string name="hotels_title_accent">rest.</string>
+    <string name="hotels_results_count">%1$d available stays</string>
+    <string name="hotels_filter_all">All</string>
+    <string name="hotels_filter_marrakech">Marrakech</string>
+    <string name="hotels_filter_desert">Desert</string>
+    <string name="hotels_empty">No stays match this filter.</string>
+    <string name="hotels_error_title">Hotels could not be loaded</string>
+    <string name="hotels_per_night">/ night</string>
+
+    <!-- Transport tab -->
+    <string name="transport_kicker">Move</string>
+    <string name="transport_title">How you</string>
+    <string name="transport_title_accent">arrive.</string>
+    <string name="transport_results_count">%1$d routes available</string>
+    <string name="transport_filter_flights">Flights</string>
+    <string name="transport_filter_trains">Trains</string>
+    <string name="transport_filter_buses">Buses</string>
+    <string name="transport_empty">No routes match this transport type.</string>
+    <string name="transport_direct_route">Direct route</string>
+    <string name="transport_price_label">From</string>
+
+    <!-- Profile + RentCar catalog -->
+    <string name="profile_kicker">Profile</string>
+    <string name="profile_title">Your trip</string>
+    <string name="profile_title_accent">at hand.</string>
+    <string name="profile_subtitle">Account, reservations and travel preferences.</string>
+    <string name="profile_guest_name">Traveler</string>
+    <string name="profile_role_fallback">User</string>
+    <string name="profile_account_meta">Active session</string>
+    <string name="profile_account_section">Account</string>
+    <string name="profile_account_title">Personal data</string>
+    <string name="profile_guest_meta">Local account</string>
+    <string name="profile_status_title">Session status</string>
+    <string name="profile_status_meta">Synced locally</string>
+    <string name="profile_sync_section">Sync</string>
+    <string name="profile_sync_synced_label">Synced</string>
+    <string name="profile_sync_synced_title">Everything is up to date</string>
+    <string name="profile_sync_synced_body">There are no local changes waiting for the server.</string>
+    <string name="profile_sync_pending_label">Pending</string>
+    <string name="profile_sync_pending_title">Changes waiting to sync</string>
+    <string name="profile_sync_pending_body">Local changes will be sent in background.</string>
+    <string name="profile_sync_offline_label">Offline</string>
+    <string name="profile_sync_offline_title">No validated connection</string>
+    <string name="profile_sync_offline_body">Queued changes will wait until connection returns.</string>
+    <string name="profile_sync_queue_label">Queued</string>
+    <string name="profile_reservations_section">Reservations</string>
+    <string name="profile_reservations_empty_title">No reservations yet</string>
+    <string name="profile_reservations_empty_body">Confirmed bookings will appear here when the reservations flow is connected.</string>
+    <string name="profile_preferences_section">Preferences</string>
+    <string name="profile_notifications_title">Notifications</string>
+    <string name="profile_notifications_meta">Travel alerts</string>
+    <string name="profile_payments_title">Payment methods</string>
+    <string name="profile_payments_meta">Pending setup</string>
+    <string name="rent_a_car">Car rental</string>
+    <string name="rentcar_kicker">Drive</string>
+    <string name="rentcar_title">Choose your</string>
+    <string name="rentcar_title_accent">car.</string>
+    <string name="rentcar_results_count">%1$d cars available</string>
+    <string name="rentcar_per_day">/ day</string>
+    <string name="rentcar_classic_car">Classic car</string>
+    <string name="rentcar_electric_car">Electric car</string>
+    <string name="rentcar_flying_car">Flying car</string>
+    <string name="rentcar_motorhome">Motorhome</string>
+    <string name="rentcar_pickup_car">Pickup car</string>
+    <string name="rentcar_sport_car">Sport car</string>
+    <string name="rentcar_category_classic">Classic</string>
+    <string name="rentcar_category_electric">Electric</string>
+    <string name="rentcar_category_premium">Premium</string>
+    <string name="rentcar_category_family">Family</string>
+    <string name="rentcar_category_utility">Utility</string>
+    <string name="rentcar_category_sport">Sport</string>
+
+    <!-- Destination CRUD -->
+    <string name="create_destination">Create destination</string>
+    <string name="create_destination_kicker">Admin</string>
+    <string name="create_destination_title">Create a</string>
+    <string name="create_destination_title_accent">destination.</string>
+    <string name="create_destination_subtitle">Add the minimum travel card data.</string>
+    <string name="create_destination_required_fields">Name, country and category are required.</string>
+    <string name="destination_name">Name</string>
+    <string name="destination_description">Description</string>
+    <string name="destination_country">Country</string>
+    <string name="destination_category">Category</string>
+    <string name="destination_image_url">Image URL (optional)</string>
+    <string name="destination_detail">Destination</string>
+    <string name="destination_not_found">Destination not found.</string>
+    <string name="edit_destination">Edit</string>
+    <string name="delete_destination">Delete</string>
+    <string name="delete_destination_confirm">Are you sure you want to delete this destination?</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Operation errors -->
+    <string name="register_failed">Registration failed</string>
+    <string name="create_destination_offline">You need to be online to create destinations</string>
+    <string name="create_destination_error">Error creating destination</string>
+    <string name="edit_destination_offline">You need to be online to edit destinations</string>
+    <string name="edit_destination_error">Error updating destination</string>
+    <string name="delete_destination_offline">You need to be online to delete destinations</string>
+    <string name="delete_destination_error">Error deleting destination</string>
 </resources>

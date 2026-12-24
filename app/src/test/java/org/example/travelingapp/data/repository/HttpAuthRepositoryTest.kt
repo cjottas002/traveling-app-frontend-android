@@ -1,0 +1,132 @@
+package org.example.travelingapp.data.repository
+
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.mockk
+import io.mockk.slot
+import kotlinx.coroutines.test.runTest
+import okhttp3.ResponseBody.Companion.toResponseBody
+import org.example.travelingapp.data.local.PasswordHasher
+import org.example.travelingapp.data.local.daos.UserDao
+import org.example.travelingapp.data.local.entities.UserEntity
+import org.example.travelingapp.data.remote.api.AccountApi
+import org.example.travelingapp.data.remote.dto.LoginDto
+import org.example.travelingapp.data.remote.dto.LoginRequest
+import org.example.travelingapp.data.remote.dto.LoginResponse
+import org.example.travelingapp.data.remote.dto.RegisterDto
+import org.example.travelingapp.data.remote.dto.RegisterResponse
+import org.example.travelingapp.data.remote.dto.ValidationError
+import org.example.travelingapp.domain.entities.LoginCredentials
+import org.example.travelingapp.domain.entities.Session
+import org.example.travelingapp.domain.exceptions.RejectedOperationException
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import retrofit2.HttpException
+import retrofit2.Response
+
+class HttpAuthRepositoryTest {
+
+    private val api = mockk<AccountApi>()
+    private val userDao = mockk<UserDao>(relaxed = true)
+    private val repository = HttpAuthRepository(api, userDao)
+    private val credentials = LoginCredentials("admin", "Admin123!")
+
+    @Test
+    fun `login returns the session and caches the password hash and the role`() = runTest {
+        val updated = slot<UserEntity>()
+        coEvery { api.login(LoginRequest("admin", "Admin123!")) } returns
+            Response.success(LoginResponse(data = LoginDto("1", "jwt", "Admin")))
+        coEvery { userDao.getUserByUsername("admin") } returns user()
+        coEvery { userDao.update(capture(updated)) } returns Unit
+
+        val session = repository.login(credentials)
+
+        assertEquals(Session(token = "jwt", username = "admin", role = "Admin"), session)
+        assertTrue(PasswordHasher.verify("Admin123!", updated.captured.passwordHash!!))
+        assertEquals("Admin", updated.captured.role)
+    }
+
+    @Test
+    fun `login does not cache credentials of users missing from the device`() = runTest {
+        coEvery { api.login(any()) } returns Response.success(LoginResponse(data = LoginDto("1", "jwt")))
+        coEvery { userDao.getUserByUsername("admin") } returns null
+
+        repository.login(credentials)
+
+        coVerify(exactly = 0) { userDao.update(any()) }
+    }
+
+    @Test
+    fun `login rejects with the messages sent by the API`() = runTest {
+        val errors = listOf(ValidationError(listOf("username"), "Unknown"), ValidationError(listOf("password"), "Wrong"))
+        coEvery { api.login(any()) } returns Response.success(LoginResponse(errors = errors))
+
+        val error = runCatching { repository.login(credentials) }.exceptionOrNull()
+
+        assertTrue(error is RejectedOperationException)
+        assertEquals("Unknown\nWrong", error?.message)
+    }
+
+    @Test
+    fun `login fails when the API answers with an HTTP error`() = runTest {
+        coEvery { api.login(any()) } returns Response.error(401, "".toResponseBody())
+
+        val error = runCatching { repository.login(credentials) }.exceptionOrNull()
+
+        assertTrue(error is HttpException)
+    }
+
+    @Test
+    fun `loginOffline returns an offline session when the cached password matches`() = runTest {
+        coEvery { userDao.getUserByUsername("admin") } returns
+            user(passwordHash = PasswordHasher.hash("Admin123!"), role = "Admin")
+
+        val session = repository.loginOffline(credentials)
+
+        assertEquals(Session(token = "offline-session", username = "admin", role = "Admin"), session)
+    }
+
+    @Test
+    fun `loginOffline returns null when the user is not cached`() = runTest {
+        coEvery { userDao.getUserByUsername("admin") } returns null
+
+        assertNull(repository.loginOffline(credentials))
+    }
+
+    @Test
+    fun `loginOffline returns null when the user has no cached password`() = runTest {
+        coEvery { userDao.getUserByUsername("admin") } returns user()
+
+        assertNull(repository.loginOffline(credentials))
+    }
+
+    @Test
+    fun `loginOffline returns null when the password does not match`() = runTest {
+        coEvery { userDao.getUserByUsername("admin") } returns user(passwordHash = PasswordHasher.hash("Other"))
+
+        assertNull(repository.loginOffline(credentials))
+    }
+
+    @Test
+    fun `register finishes when the API confirms it`() = runTest {
+        coEvery { api.register(any()) } returns Response.success(RegisterResponse(data = RegisterDto(true)))
+
+        val result = runCatching { repository.register(credentials) }
+
+        assertTrue(result.isSuccess)
+    }
+
+    @Test
+    fun `register rejects when the API does not confirm it`() = runTest {
+        coEvery { api.register(any()) } returns Response.success(RegisterResponse(data = RegisterDto(false)))
+
+        val error = runCatching { repository.register(credentials) }.exceptionOrNull()
+
+        assertTrue(error is RejectedOperationException)
+    }
+
+    private fun user(passwordHash: String? = null, role: String? = null) =
+        UserEntity("1", "admin", "admin@test.com", 0, passwordHash, role)
+}

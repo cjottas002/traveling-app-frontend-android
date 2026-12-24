@@ -1,0 +1,73 @@
+package org.example.travelingapp.di
+
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import org.example.travelingapp.BuildConfig
+import org.example.travelingapp.data.remote.api.AccountApi
+import org.example.travelingapp.data.remote.api.DestinationApi
+import org.example.travelingapp.data.remote.api.HotelApi
+import org.example.travelingapp.data.remote.api.UserApi
+import okhttp3.OkHttpClient
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import java.util.concurrent.TimeUnit
+import javax.inject.Named
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object NetworkModule {
+
+    @Provides
+    @Singleton
+    @Named("BackendRetrofit")
+    fun provideBackendRetrofit(): Retrofit {
+        val client = OkHttpClient.Builder()
+            .connectTimeout(3, TimeUnit.SECONDS)
+            .readTimeout(5, TimeUnit.SECONDS)
+            .writeTimeout(5, TimeUnit.SECONDS)
+            .build()
+
+        return Retrofit.Builder()
+            .baseUrl(BuildConfig.BACKEND_BASE_URL)
+            .client(client)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+    }
+
+    @Provides
+    @Singleton
+    @Named("MockRetrofit")
+    fun provideMockRetrofit(): Retrofit {
+        return Retrofit.Builder()
+            .baseUrl(BuildConfig.MOCK_BASE_URL)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideHotelApi(@Named("MockRetrofit") retrofit: Retrofit): HotelApi {
+        return retrofit.create(HotelApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideAccountApi(@Named("BackendRetrofit") retrofit: Retrofit): AccountApi {
+        return retrofit.create(AccountApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideUserApi(@Named("BackendRetrofit") retrofit: Retrofit): UserApi {
+        return retrofit.create(UserApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideDestinationApi(@Named("BackendRetrofit") retrofit: Retrofit): DestinationApi {
+        return retrofit.create(DestinationApi::class.java)
+    }
+}

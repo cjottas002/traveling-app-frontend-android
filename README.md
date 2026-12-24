@@ -12,7 +12,7 @@ Aplicacion nativa Android para la gestion de viajes: busqueda y reserva de hotel
 | Navigation Compose | 2.9.7 | Navegacion entre pantallas con rutas tipadas (kotlinx-serialization) |
 | Hilt | 2.59.2 | Inyeccion de dependencias |
 | Hilt Work | 1.2.0 | Workers inyectables con Hilt |
-| KSP | 2.3.2 | Procesador de anotaciones (Hilt, Room) |
+| KSP | 2.3.6 | Procesador de anotaciones (Hilt, Room) |
 | Room | 2.8.4 | Cache offline y outbox de operaciones pendientes |
 | WorkManager | 2.10.1 | Sincronizacion offline -> online en background |
 | Retrofit | 3.0.0 | Cliente HTTP contra la API y mocks |
@@ -25,59 +25,70 @@ Aplicacion nativa Android para la gestion de viajes: busqueda y reserva de hotel
 | MockK | 1.13.16 | Mocks en unit tests |
 | JaCoCo | 0.8.13 | Cobertura de tests |
 | SonarQube | 7.2.2 | Analisis estatico y calidad |
-| Gradle AGP | 9.1.0 | Build system |
+| Gradle AGP | 9.5.3 | Build system |
 
-Arquitectura: **Clean Architecture multi-modulo** con capas `core / domain / data / feature` aisladas a nivel de Gradle. La separacion no es solo de carpetas: el modulo `:domain` ni siquiera tiene Android en su classpath, lo que garantiza que la logica de dominio se mantiene pura por construccion del proyecto.
+Arquitectura: **un unico modulo `:app` organizado por capas** (`data`, `di`, `domain` y `ui`), con MVVM, casos de uso y una carpeta por pantalla.
 
 ## Estructura del proyecto
 
 ```
-traveling-app/
-├── app/                         # Punto de entrada, MainActivity, NavGraph, modulos Hilt raiz
-├── build-logic/
-│   └── convention/              # Convention plugins propios (AndroidLibrary, AndroidFeature, AndroidHilt)
-├── core/
-│   ├── common/                  # Request/Response DTOs, FrameworkResponse, extensions, PasswordHasher
-│   ├── network/                 # NetworkExecutor, INetworkChecker, AndroidNetworkChecker
-│   ├── database/                # Room: AppDatabase, entities, DAOs (incluido PendingOperation)
-│   ├── datastore/               # TokenManager, StoreBoarding (estado de onboarding)
-│   └── ui/                      # Tema (colores, tipografia, Dimens) + wrappers de componentes
-├── domain/                      # Entidades de dominio + interfaces de repositorio (sin Android)
-├── data/                        # Implementaciones de repositorios, mappers, servicios remotos, sync
-└── feature/
-    ├── auth/                    # Login, Registro, AuthViewModel
-    ├── onboarding/              # Pager de bienvenida
-    └── home/                    # Tabs (Home, Hotel, Transport), Destinations CRUD, RentCar
+app/src/main/java/org/example/travelingapp/
+├── MainActivity.kt, TravelingApp.kt
+├── data/
+│   ├── local/            # Room (AppDatabase, daos, entities, DatabaseSeeder), DataStore y PasswordHasher
+│   ├── mapper/           # Conversion entre DTOs, entidades de Room y entidades de dominio
+│   ├── remote/
+│   │   ├── api/          # Interfaces de Retrofit
+│   │   ├── dto/          # Peticiones y respuestas, agrupadas por funcionalidad
+│   │   └── network/      # AndroidNetworkChecker
+│   ├── repository/       # Implementaciones de los repositorios
+│   └── sync/             # SyncManager y SyncWorker (outbox)
+├── di/                   # NetworkModule, DatabaseModule, RepositoryModule
+├── domain/
+│   ├── entities/
+│   ├── exceptions/
+│   ├── repositories/     # Contratos
+│   └── usecases/
+└── ui/
+    ├── components/       # Wrappers reutilizables
+    ├── model/            # UiMessage
+    ├── navigation/       # Route, TravelingNavHost, AppStateViewModel
+    ├── screens/          # Una carpeta por pantalla
+    ├── testtags/
+    └── theme/
 ```
+
+Los recursos y las traducciones estan en `app/src/main/res`, y los tests replican estas rutas en `app/src/test` y `app/src/androidTest`.
 
 ### Reglas de dependencia
 
-- `:domain` no depende de nada (ni Android, ni `:data`, ni `:feature`).
-- `:data` depende de `:domain` y de los `:core:*` que necesite (network, database).
-- Los `:feature:*` dependen de `:domain`, `:core:ui` y `:core:common`. Nunca acceden a `:data` directamente.
-- `:app` depende de todos los modulos y compone el grafo Hilt en `core/di/AppModule.kt` y `core/di/DatabaseModule.kt`.
+Al haber un solo modulo, Gradle no impide saltarse estas reglas: hay que respetarlas al escribir y revisar el codigo.
+
+- `domain` no depende de `data`, `ui`, Android, Retrofit ni Gson.
+- `data` implementa los contratos de `domain/repositories`. Los DTOs y las entidades de Room no salen de `data`.
+- `ui` usa casos de uso y contratos de `domain`, nunca clases de `data`.
+- `di` conecta los contratos con sus implementaciones.
+
+### Estructura de una pantalla
+
+- `XxxScreen`: obtiene el ViewModel, atiende los eventos y delega el dibujo en un `XxxContent` sin estado, que es el que se previsualiza.
+- `XxxViewModel`: expone `state: StateFlow<XxxUiState>` y, si hace falta, `events: SharedFlow<XxxUiEvent>`.
+- `XxxUiState`: estado inmutable con sus valores derivados.
+- `XxxUiEvent`: avisos de un solo uso, como navegar o mostrar un error.
+
+Las pantallas reciben la navegacion como funciones; solo `TravelingNavHost` conoce el `NavController`.
 
 ### Flujo de datos
 
 ```
-UI (Compose) -> ViewModel -> IRepository (domain) -> Repository (data) -> IService (Retrofit) | DAO (Room)
-                                                                                              \
-                                                                                               -> SyncManager + WorkManager (outbox)
+Screen -> ViewModel -> UseCase -> Repository (domain) -> implementacion (data) -> Api (Retrofit) | DAO (Room)
+                                                                              \
+                                                                               -> SyncManager + WorkManager (outbox)
 ```
-
-## Convention plugins
-
-Los modulos library reutilizan configuracion comun via plugins en `build-logic/convention/`:
-
-- `AndroidLibraryConventionPlugin` — aplica `com.android.library` + Kotlin con `compileSdk=36`, `minSdk=29`, JVM 11.
-- `AndroidFeatureConventionPlugin` — extiende el de library añadiendo Compose, Hilt y dependencias comunes para modulos `:feature:*`.
-- `AndroidHiltConventionPlugin` — aplica el plugin de Hilt + KSP del compilador.
-
-Asi se evita repetir la misma configuracion en cada `build.gradle.kts`.
 
 ## Componentes UI propios
 
-En `core/ui/src/main/java/.../ui/views/components/` viven los wrappers que las pantallas deben consumir en lugar de Material 3 directamente:
+En `app/src/main/java/.../ui/components/` viven los wrappers que las pantallas deben consumir en lugar de Material 3 directamente:
 
 - Botones: `TravelPrimaryButton`, `TravelSecondaryButton`, `TravelTextButton`, `TravelLinkButton`, `AppIconButton`
 - Texto e inputs: `AppText`, `AppTextField`
@@ -85,7 +96,7 @@ En `core/ui/src/main/java/.../ui/views/components/` viven los wrappers que las p
 - Estado y feedback: `LoaderData`, `PagerIndicator`
 - Multimedia: `AppImages`
 
-Cada wrapper consume tokens centralizados de `core/ui/theme/Dimens.kt` (espaciado, radios, tamaños) y la paleta de `core/ui/theme/Color.kt`. La regla es: **si necesitas un componente nuevo, primero se crea el wrapper con su `@Preview` y despues se usa en la pantalla**.
+Cada wrapper consume tokens centralizados de `ui/theme/Dimens.kt` (espaciado, radios, tamaños) y la paleta de `ui/theme/Color.kt`. La regla es: **si necesitas un componente nuevo, primero se crea el wrapper con su `@Preview` y despues se usa en la pantalla**.
 
 > Estado actual: la cobertura de wrappers no es total. Algunos features todavia importan Material 3 directamente para `Scaffold`, `AlertDialog`, `Checkbox`, `CircularProgressIndicator`, `FloatingActionButton`, `NavigationBar`, etc. Se iran sustituyendo conforme se toquen esas pantallas.
 
@@ -98,24 +109,24 @@ El proyecto implementa un **Outbox Pattern** para garantizar que las operaciones
 3. `SyncManager` programa un `SyncWorker` (WorkManager) con restriccion de red.
 4. Cuando vuelve la conectividad, el worker drena la outbox contra la API y reconcilia estados.
 
-`INetworkChecker` (implementado por `AndroidNetworkChecker`) decide si una llamada va directa a la API o pasa por la cola.
+`NetworkChecker` (implementado por `AndroidNetworkChecker`) decide si una llamada va directa a la API o pasa por la cola.
 
 ## Autenticacion y roles
 
-- Login y registro contra la API via `IAccountService`.
-- Token persistido en DataStore (`TokenManager`).
+- Login y registro contra la API via `AccountApi`.
+- Token persistido en DataStore (`SessionDataStore`).
 - Roles soportados: **cliente** y **negocio**, lo que condiciona la navegacion y las acciones disponibles tras login.
-- Hash de password con `PasswordHasher` (`core/common/security`) antes de enviar.
+- Hash de password con `PasswordHasher` (`data/local`) antes de enviar.
 
 ## Navegacion
 
-`Routes.kt` define las rutas como `sealed interface Route` con `@Serializable` (kotlinx-serialization), de forma que Navigation Compose las consume tipadas:
+`Route.kt` define las rutas como `sealed interface Route` con `@Serializable` (kotlinx-serialization), de forma que Navigation Compose las consume tipadas:
 
 ```
-Splash -> OnBoarding -> Login | Register -> Home -> { RentCar, DestinationDetail(id), CreateDestination }
+Splash -> Onboarding -> Login | Register -> Home -> { RentCar, DestinationDetail(id), CreateDestination }
 ```
 
-Un unico `NavHost` vive en `app/src/main/.../navigation/NavManager.kt`.
+Un unico `NavHost` vive en `ui/navigation/TravelingNavigation.kt`.
 
 ## Calidad
 
@@ -134,9 +145,9 @@ Las exclusiones de cobertura (UI, Hilt generado, datastore, DAOs, etc.) estan do
 
 | Capa | Donde | Herramientas |
 |---|---|---|
-| Unit | `core/*/src/test`, `data/src/test`, `feature/auth/src/test` | JUnit 4, MockK, kotlinx-coroutines-test |
-| Red | `core/network/src/test` | OkHttp MockWebServer |
-| Integracion | `app/src/androidTest`, `core/database/src/androidTest` | AndroidX Test, Room in-memory |
+| Unit | `app/src/test` | JUnit 4, MockK, kotlinx-coroutines-test |
+| Red | `app/src/test/.../data/remote/api` | OkHttp MockWebServer |
+| Integracion | `app/src/androidTest` | AndroidX Test, Room in-memory |
 | UI | `app/src/androidTest` | Compose UI Test (`ui-test-junit4`) |
 
 Estructura de tests siempre con patron **AAA** (Arrange / Act / Assert) en bloques visualmente separados.
@@ -191,7 +202,7 @@ Esto permite tener instaladas a la vez la app de desarrollo y la de produccion e
 | Español (por defecto) | `**/res/values/strings.xml` |
 | Ingles | `**/res/values-es/strings.xml` |
 
-Cada modulo `:feature:*` y `:core:ui` tiene sus propios `strings.xml` traducidos. El idioma se selecciona desde los ajustes del sistema operativo.
+Todos los textos estan en un `strings.xml` por idioma. El idioma se selecciona desde los ajustes del sistema operativo.
 
 ## Permisos declarados
 

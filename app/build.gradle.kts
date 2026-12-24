@@ -90,6 +90,13 @@ android {
         compose = true
         buildConfig = true
     }
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+}
+
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 kotlin {
@@ -99,18 +106,6 @@ kotlin {
 }
 
 dependencies {
-    // Modules
-    implementation(project(":core:common"))
-    implementation(project(":core:network"))
-    implementation(project(":core:database"))
-    implementation(project(":core:datastore"))
-    implementation(project(":core:ui"))
-    implementation(project(":domain"))
-    implementation(project(":data"))
-    implementation(project(":feature:auth"))
-    implementation(project(":feature:home"))
-    implementation(project(":feature:onboarding"))
-
     // Hilt
     implementation(libs.hilt.android)
     implementation(libs.androidx.hilt.navigation.compose)
@@ -121,7 +116,7 @@ dependencies {
     // WorkManager
     implementation(libs.androidx.work.runtime)
 
-    // Room (needed for DatabaseModule in app)
+    // Room
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
@@ -136,7 +131,7 @@ dependencies {
     // DataStore
     implementation(libs.androidx.datastore.preferences)
 
-    // Retrofit (needed for AppModule in app)
+    // Retrofit
     implementation(libs.retrofit)
     implementation(libs.converter.gson)
 
@@ -148,7 +143,16 @@ dependencies {
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
+    implementation(libs.androidx.ui.text.google.fonts)
+    implementation(libs.material.icons.extended)
+
+    // Images and animations
+    implementation(libs.coil.compose)
+    implementation(libs.lottie.compose)
+
     testImplementation(libs.junit)
+    testImplementation(libs.mockk)
+    testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -179,12 +183,13 @@ val jacocoExclusions = listOf(
     "**/*_MembersInjector*.*",
     // UI/presentation and Android framework adapters are validated by UI/instrumented tests.
     "**/ui/**",
-    "**/navigation/**",
+    "**/*MainActivity*.*",
     "**/TravelingApp*.*",
-    "**/core/datastore/**",
+    "**/data/local/*DataStore*.*",
     "**/data/local/AppDatabase*.*",
+    "**/data/local/DatabaseSeeder*.*",
     "**/data/local/daos/**",
-    "**/core/network/AndroidNetworkChecker*.*"
+    "**/data/remote/network/AndroidNetworkChecker*.*"
 )
 
 val mainSources = listOf(

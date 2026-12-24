@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name">TravelingApp</string>
-    <string name="next">Siguiente</string>
-    <string name="login">Iniciar sesión</string>
-    <string name="skip">Saltar</string>
-    <string name="content_description_go_back">Volver atrás</string>
-</resources>
