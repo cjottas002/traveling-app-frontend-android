@@ -1,5 +1,8 @@
 package org.example.travelingapp.domain.repositories
 
+import kotlinx.coroutines.flow.Flow
+
 interface NetworkChecker {
-    fun isInternetAvailable(): Boolean
+    /** Emits the current state and every change. */
+    fun observeConnection(): Flow<Boolean>
 }

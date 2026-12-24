@@ -21,12 +21,10 @@ import org.example.travelingapp.data.remote.dto.DestinationListResponse
 import org.example.travelingapp.data.remote.dto.DestinationResponse
 import org.example.travelingapp.data.remote.dto.UpdateDestinationRequest
 import org.example.travelingapp.data.sync.SyncManager
-import org.example.travelingapp.domain.repositories.SessionRepository
 import org.example.travelingapp.support.DestinationMother
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Test
 import retrofit2.HttpException
 import retrofit2.Response
@@ -35,9 +33,8 @@ class OfflineFirstDestinationRepositoryTest {
 
     private val api = mockk<DestinationApi>()
     private val destinationDao = mockk<DestinationDao>(relaxed = true)
-    private val sessionRepository = mockk<SessionRepository>()
     private val syncManager = mockk<SyncManager>(relaxed = true)
-    private val repository = OfflineFirstDestinationRepository(api, destinationDao, sessionRepository, syncManager)
+    private val repository = OfflineFirstDestinationRepository(api, destinationDao, syncManager)
 
     private val entity = DestinationEntity(
         "d-1", "Atlas", "Slow routes", "Morocco", "local:destination_alps", "mountain", "admin", 1L, 2L
@@ -45,11 +42,6 @@ class OfflineFirstDestinationRepositoryTest {
     private val dto = DestinationDto(
         "d-1", "Atlas", "Slow routes", "Morocco", "local:destination_alps", "mountain", "admin", 1L, 2L
     )
-
-    @Before
-    fun setUp() {
-        coEvery { sessionRepository.fetchToken() } returns "jwt"
-    }
 
     @Test
     fun `observeDestinations maps the stored destinations`() = runTest {
@@ -70,12 +62,12 @@ class OfflineFirstDestinationRepositoryTest {
         coEvery { syncManager.pendingEntityIds("Destination") } returns listOf("d-1")
 
         assertNull(repository.getRemoteDestination("d-1"))
-        coVerify(exactly = 0) { api.getDestinationById(any(), any()) }
+        coVerify(exactly = 0) { api.getDestinationById(any()) }
     }
 
     @Test
-    fun `getRemoteDestination authenticates with the bearer token`() = runTest {
-        coEvery { api.getDestinationById("Bearer jwt", "d-1") } returns
+    fun `getRemoteDestination returns the destination of the API`() = runTest {
+        coEvery { api.getDestinationById("d-1") } returns
             Response.success(DestinationResponse().apply { data = dto })
 
         assertEquals(DestinationMother.destination(), repository.getRemoteDestination("d-1"))
@@ -83,7 +75,7 @@ class OfflineFirstDestinationRepositoryTest {
 
     @Test
     fun `getRemoteDestination returns null on HTTP errors`() = runTest {
-        coEvery { api.getDestinationById(any(), any()) } returns Response.error(404, "".toResponseBody())
+        coEvery { api.getDestinationById(any()) } returns Response.error(404, "".toResponseBody())
 
         assertNull(repository.getRemoteDestination("d-1"))
     }
@@ -91,7 +83,7 @@ class OfflineFirstDestinationRepositoryTest {
     @Test
     fun `syncDestinations replaces the remote destinations except the ones with pending changes`() = runTest {
         coEvery { syncManager.pendingEntityIds("Destination") } returns listOf("d-9")
-        coEvery { api.getDestinations("Bearer jwt", any()) } returns
+        coEvery { api.getDestinations(any()) } returns
             Response.success(DestinationListResponse().apply { data = listOf(dto) })
 
         repository.syncDestinations()
@@ -102,21 +94,21 @@ class OfflineFirstDestinationRepositoryTest {
     @Test
     fun `syncDestinations stores the destinations of every page at once`() = runTest {
         coEvery { syncManager.pendingEntityIds("Destination") } returns emptyList()
-        coEvery { api.getDestinations(any(), page(1)) } returns pageResponse("d-1", "d-2", total = 3)
-        coEvery { api.getDestinations(any(), page(2)) } returns pageResponse("d-3", total = 3)
+        coEvery { api.getDestinations(page(1)) } returns pageResponse("d-1", "d-2", total = 3)
+        coEvery { api.getDestinations(page(2)) } returns pageResponse("d-3", total = 3)
 
         repository.syncDestinations()
 
         val expected = listOf("d-1", "d-2", "d-3").map { entity.copy(id = it) }
         coVerify(exactly = 1) { destinationDao.replaceRemote(expected, emptyList()) }
-        coVerify(exactly = 2) { api.getDestinations(any(), any()) }
+        coVerify(exactly = 2) { api.getDestinations(any()) }
     }
 
     @Test
     fun `syncDestinations stops when a page is empty although the total is higher`() = runTest {
         coEvery { syncManager.pendingEntityIds("Destination") } returns emptyList()
-        coEvery { api.getDestinations(any(), page(1)) } returns pageResponse("d-1", total = 5)
-        coEvery { api.getDestinations(any(), page(2)) } returns pageResponse(total = 5)
+        coEvery { api.getDestinations(page(1)) } returns pageResponse("d-1", total = 5)
+        coEvery { api.getDestinations(page(2)) } returns pageResponse(total = 5)
 
         repository.syncDestinations()
 
@@ -125,8 +117,8 @@ class OfflineFirstDestinationRepositoryTest {
 
     @Test
     fun `syncDestinations keeps the stored destinations when a later page fails`() = runTest {
-        coEvery { api.getDestinations(any(), page(1)) } returns pageResponse("d-1", total = 2)
-        coEvery { api.getDestinations(any(), page(2)) } returns Response.error(500, "".toResponseBody())
+        coEvery { api.getDestinations(page(1)) } returns pageResponse("d-1", total = 2)
+        coEvery { api.getDestinations(page(2)) } returns Response.error(500, "".toResponseBody())
 
         val result = runCatching { repository.syncDestinations() }
 
@@ -136,7 +128,7 @@ class OfflineFirstDestinationRepositoryTest {
 
     @Test
     fun `syncDestinations keeps the stored destinations on HTTP errors`() = runTest {
-        coEvery { api.getDestinations(any(), any()) } returns Response.error(500, "".toResponseBody())
+        coEvery { api.getDestinations(any()) } returns Response.error(500, "".toResponseBody())
 
         val result = runCatching { repository.syncDestinations() }
 

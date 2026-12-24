@@ -4,18 +4,19 @@ import android.content.ContentValues
 import android.database.sqlite.SQLiteDatabase
 import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
-import org.example.travelingapp.R
+import org.example.travelingapp.domain.entities.Transport
+import org.example.travelingapp.domain.entities.TransportMode
 
 /** Fills the database with the initial data when it is created. */
 class DatabaseSeeder : RoomDatabase.Callback() {
 
     private val transports = listOf(
-        "Flight Madrid -> Marrakech" to R.drawable.pestania1_airplain to "€ 184",
-        "Flight Barcelona -> Casablanca" to R.drawable.pestania1_airplain to "€ 96",
-        "Train Rabat -> Fes" to R.drawable.ic_transport_train to "€ 24",
-        "Train Tangier -> Casablanca" to R.drawable.ic_transport_train to "€ 31",
-        "Bus Marrakech -> Essaouira" to R.drawable.pestania1_bus to "€ 12",
-        "Bus Fes -> Chefchaouen" to R.drawable.pestania1_bus to "€ 18"
+        Transport("Flight Madrid -> Marrakech", TransportMode.Flight, "€ 184"),
+        Transport("Flight Barcelona -> Casablanca", TransportMode.Flight, "€ 96"),
+        Transport("Train Rabat -> Fes", TransportMode.Train, "€ 24"),
+        Transport("Train Tangier -> Casablanca", TransportMode.Train, "€ 31"),
+        Transport("Bus Marrakech -> Essaouira", TransportMode.Bus, "€ 12"),
+        Transport("Bus Fes -> Chefchaouen", TransportMode.Bus, "€ 18")
     )
 
     override fun onCreate(db: SupportSQLiteDatabase) {
@@ -25,22 +26,12 @@ class DatabaseSeeder : RoomDatabase.Callback() {
         seedDestinations(db)
     }
 
-    /** Drawable ids change between builds, so the stored ones must match the installed build. */
-    override fun onOpen(db: SupportSQLiteDatabase) {
-        super.onOpen(db)
-        transports.forEach { (nameAndRes, _) ->
-            val (name, imageRes) = nameAndRes
-            db.execSQL("UPDATE transports SET imageRes = ? WHERE name = ?", arrayOf<Any>(imageRes, name))
-        }
-    }
-
-    private fun seedTransports(db: SupportSQLiteDatabase) {
-        transports.forEach { (nameAndRes, price) ->
-            val (name, imageRes) = nameAndRes
+    fun seedTransports(db: SupportSQLiteDatabase) {
+        transports.forEach { transport ->
             db.insert("transports", SQLiteDatabase.CONFLICT_REPLACE, ContentValues().apply {
-                put("name", name)
-                put("imageRes", imageRes)
-                put("price", price)
+                put("name", transport.name)
+                put("mode", transport.mode.name)
+                put("price", transport.price)
             })
         }
     }

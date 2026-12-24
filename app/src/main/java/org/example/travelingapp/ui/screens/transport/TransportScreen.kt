@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import org.example.travelingapp.R
 import org.example.travelingapp.domain.entities.Transport
+import org.example.travelingapp.domain.entities.TransportMode
 import org.example.travelingapp.ui.components.TravelChipRow
 import org.example.travelingapp.ui.components.TravelEditorialBlock
 import org.example.travelingapp.ui.components.TravelFilterChip
@@ -61,7 +62,7 @@ private fun TransportContent(
     onTransportClick: (Transport) -> Unit
 ) {
     var selectedMode by rememberSaveable { mutableStateOf(TransportMode.Flight) }
-    val filteredTransports = transports.filter { it.mode() == selectedMode }
+    val filteredTransports = transports.filter { it.mode == selectedMode }
 
     LazyColumn(
         modifier = Modifier
@@ -124,8 +125,6 @@ private fun TransportFilters(
 /** Dense editorial transport row: 44dp bone icon · title · meta mono · ember mono price right. */
 @Composable
 private fun TransportRow(transport: Transport, onClick: () -> Unit) {
-    val mode = transport.mode()
-
     TravelHairlineRow(
         onClick = onClick,
         leading = {
@@ -137,7 +136,7 @@ private fun TransportRow(transport: Transport, onClick: () -> Unit) {
                 contentAlignment = Alignment.Center
             ) {
                 Image(
-                    painter = painterResource(id = transport.imageRes),
+                    painter = painterResource(id = transport.mode.iconRes),
                     contentDescription = null,
                     modifier = Modifier.size(28.dp),
                     contentScale = ContentScale.Fit
@@ -165,7 +164,7 @@ private fun TransportRow(transport: Transport, onClick: () -> Unit) {
             color = MaterialTheme.colorScheme.onBackground
         )
         Text(
-            text = "${stringResource(mode.labelRes)} · ${stringResource(R.string.transport_direct_route)}".uppercase(),
+            text = "${stringResource(transport.mode.labelRes)} · ${stringResource(R.string.transport_direct_route)}".uppercase(),
             style = MaterialTheme.typography.labelSmall.copy(fontFamily = TravelMonoFamily),
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -180,22 +179,22 @@ private fun TransportContentPreview() {
             transports = listOf(
                 Transport(
                     name = "Madrid -> Marrakech",
-                    imageRes = R.drawable.common_ic_castle,
+                    mode = TransportMode.Flight,
                     price = "€ 184"
                 ),
                 Transport(
                     name = "Barcelona -> Casablanca",
-                    imageRes = R.drawable.common_ic_castle,
+                    mode = TransportMode.Flight,
                     price = "€ 96"
                 ),
                 Transport(
                     name = "Train Rabat -> Fes",
-                    imageRes = R.drawable.common_ic_castle,
+                    mode = TransportMode.Train,
                     price = "€ 24"
                 ),
                 Transport(
                     name = "Bus Marrakech -> Essaouira",
-                    imageRes = R.drawable.common_ic_castle,
+                    mode = TransportMode.Bus,
                     price = "€ 12"
                 )
             ),

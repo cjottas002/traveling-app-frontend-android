@@ -13,7 +13,7 @@ import org.example.travelingapp.data.local.entities.UserEntity
 
 @Database(
     entities = [TransportEntity::class, UserEntity::class, DestinationEntity::class, PendingOperationEntity::class],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {

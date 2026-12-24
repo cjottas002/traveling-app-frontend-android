@@ -7,6 +7,7 @@ import kotlinx.coroutines.runBlocking
 import org.example.travelingapp.data.local.daos.TransportDao
 import org.example.travelingapp.data.local.entities.TransportEntity
 import org.example.travelingapp.domain.entities.Transport
+import org.example.travelingapp.domain.entities.TransportMode
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -15,12 +16,12 @@ class RoomTransportRepositoryTest {
     @Test
     fun observeTransports_returnsMappedDomainModels() = runBlocking {
         val entities = listOf(
-            TransportEntity(name = "Bus", imageRes = 1, price = "10"),
-            TransportEntity(name = "Train", imageRes = 2, price = "20")
+            TransportEntity(name = "Bus", mode = TransportMode.Bus, price = "10"),
+            TransportEntity(name = "Train", mode = TransportMode.Train, price = "20")
         )
         val expected = listOf(
-            Transport(name = "Bus", imageRes = 1, price = "10"),
-            Transport(name = "Train", imageRes = 2, price = "20")
+            Transport(name = "Bus", mode = TransportMode.Bus, price = "10"),
+            Transport(name = "Train", mode = TransportMode.Train, price = "20")
         )
         val dao = FakeTransportDao(flow = flowOf(entities))
         val repository = RoomTransportRepository(dao)

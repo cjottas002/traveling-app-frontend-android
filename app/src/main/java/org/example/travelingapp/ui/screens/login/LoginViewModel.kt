@@ -13,9 +13,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.example.travelingapp.R
 import org.example.travelingapp.domain.entities.LoginCredentials
-import org.example.travelingapp.domain.entities.Session
 import org.example.travelingapp.domain.usecases.LoginUseCase
-import org.example.travelingapp.domain.usecases.RefreshOnlineTokenUseCase
 import org.example.travelingapp.ui.model.UiMessage
 import org.example.travelingapp.ui.model.toUiMessage
 import javax.inject.Inject
@@ -23,7 +21,6 @@ import javax.inject.Inject
 @HiltViewModel
 class LoginViewModel @Inject constructor(
     private val login: LoginUseCase,
-    private val refreshOnlineToken: RefreshOnlineTokenUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(LoginUiState())
@@ -45,14 +42,8 @@ class LoginViewModel @Inject constructor(
         val credentials = LoginCredentials(current.username, current.password)
         viewModelScope.launch {
             runCatching { login(credentials) }
-                .onSuccess { session -> onLoggedIn(session) }
+                .onSuccess { _events.tryEmit(LoginUiEvent.LoggedIn) }
                 .onFailure { _events.tryEmit(LoginUiEvent.Error(it.toUiMessage(R.string.login_failed))) }
         }
-    }
-
-    /** An offline login lets the user in at once and gets the API token in the background. */
-    private suspend fun onLoggedIn(session: Session) {
-        _events.tryEmit(LoginUiEvent.LoggedIn)
-        if (session.isOffline) runCatching { refreshOnlineToken() }
     }
 }

@@ -6,6 +6,8 @@
     <string name="login">Iniciar sesión</string>
     <string name="skip">Saltar</string>
     <string name="content_description_go_back">Volver atrás</string>
+    <string name="content_description_show_password">Mostrar contraseña</string>
+    <string name="content_description_hide_password">Ocultar contraseña</string>
 
     <!-- CTA específico de onboarding (slide 1) -->
     <string name="onboarding_get_started">Empezar</string>
@@ -163,6 +165,7 @@
     <string name="profile_notifications_meta">Alertas del viaje</string>
     <string name="profile_payments_title">Métodos de pago</string>
     <string name="profile_payments_meta">Configuración pendiente</string>
+    <string name="profile_logout">Cerrar sesión</string>
     <string name="create_destination">Crear destino</string>
     <string name="create_destination_kicker">Admin</string>
     <string name="create_destination_title">Crea un</string>

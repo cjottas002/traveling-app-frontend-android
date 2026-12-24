@@ -12,4 +12,5 @@ interface SessionRepository {
     suspend fun hasOnlineSession(): Boolean
     suspend fun saveToken(token: String)
     suspend fun saveSession(session: Session)
+    suspend fun clearSession()
 }

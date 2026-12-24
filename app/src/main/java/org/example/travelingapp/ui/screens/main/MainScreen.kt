@@ -32,7 +32,8 @@ fun MainScreen(
     isAdmin: Boolean,
     onNavigateToRentCar: () -> Unit,
     onNavigateToCreateDestination: () -> Unit,
-    onNavigateToDestinationDetail: (String) -> Unit
+    onNavigateToDestinationDetail: (String) -> Unit,
+    onLoggedOut: () -> Unit
 ) {
     MainScaffold { page ->
         when (page) {
@@ -44,7 +45,7 @@ fun MainScreen(
             )
             1 -> TransportScreen()
             2 -> HotelsScreen()
-            3 -> ProfileScreen()
+            3 -> ProfileScreen(onLoggedOut = onLoggedOut)
         }
     }
 }

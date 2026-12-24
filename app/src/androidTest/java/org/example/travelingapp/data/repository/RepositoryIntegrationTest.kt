@@ -14,10 +14,11 @@ import org.example.travelingapp.data.remote.dto.RegisterRequest
 import org.example.travelingapp.data.remote.dto.RegisterResponse
 import org.example.travelingapp.domain.entities.LoginCredentials
 import org.example.travelingapp.domain.entities.Session
+import org.example.travelingapp.domain.entities.Transport
+import org.example.travelingapp.domain.entities.TransportMode
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -44,14 +45,15 @@ class RepositoryIntegrationTest {
     @Test
     fun transportRepository_readsItemsStoredInDao() = runBlocking {
         database.openHelper.writableDatabase.execSQL(
-            "INSERT INTO transports (name, imageRes, price) VALUES ('Bus', 1, '10 €'), ('Car', 2, '50 €')"
+            "INSERT INTO transports (name, mode, price) VALUES ('Fes', 'Bus', '10 €'), ('Rabat', 'Train', '24 €')"
         )
 
         val result = transportRepository.observeTransports().first()
 
-        assertEquals(2, result.size)
-        assertTrue(result.any { it.name == "Bus" })
-        assertTrue(result.any { it.name == "Car" })
+        assertEquals(
+            listOf(Transport("Fes", TransportMode.Bus, "10 €"), Transport("Rabat", TransportMode.Train, "24 €")),
+            result
+        )
     }
 
     @Test

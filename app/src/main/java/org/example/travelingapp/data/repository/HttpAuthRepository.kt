@@ -35,6 +35,10 @@ class HttpAuthRepository @Inject constructor(
 
     override suspend fun renewSession(): Session? = lastCredentials?.let { authenticate(it) }
 
+    override fun forgetLastLogin() {
+        lastCredentials = null
+    }
+
     override suspend fun loginOffline(credentials: LoginCredentials): Session? {
         val cached = userDao.getUserByUsername(credentials.username) ?: return null
         val hash = cached.passwordHash ?: return null

@@ -4,6 +4,7 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.flowOf
 import org.example.travelingapp.domain.entities.Transport
+import org.example.travelingapp.domain.entities.TransportMode
 import org.example.travelingapp.domain.usecases.ObserveTransportsUseCase
 import org.example.travelingapp.support.MainDispatcherRule
 import org.junit.Assert.assertEquals
@@ -17,7 +18,7 @@ class TransportViewModelTest {
 
     @Test
     fun `shows the stored transports`() {
-        val transports = listOf(Transport("Bus", 1, "10"))
+        val transports = listOf(Transport("Bus", TransportMode.Bus, "10"))
         val observeTransports = mockk<ObserveTransportsUseCase>()
         every { observeTransports() } returns flowOf(transports)
 

@@ -37,9 +37,9 @@ fun TravelingNavHost(
         composable<Route.Splash> {
             SplashScreen(
                 onFinished = {
-                    navController.navigate(
-                        if (appState.isOnboardingCompleted) Route.Login else Route.Onboarding
-                    )
+                    navController.navigate(if (appState.isOnboardingCompleted) Route.Login else Route.Onboarding) {
+                        popUpTo<Route.Splash> { inclusive = true }
+                    }
                 }
             )
         }
@@ -54,7 +54,11 @@ fun TravelingNavHost(
         }
         composable<Route.Login> {
             LoginScreen(
-                onLoggedIn = { navController.navigate(Route.Home) },
+                onLoggedIn = {
+                    navController.navigate(Route.Home) {
+                        popUpTo(navController.graph.id) { inclusive = true }
+                    }
+                },
                 onCreateAccount = { navController.navigate(Route.Register) },
                 onForgotPassword = { navController.navigate(Route.ForgotPassword) }
             )
@@ -62,7 +66,7 @@ fun TravelingNavHost(
         composable<Route.Register> {
             RegisterScreen(
                 onBack = onBack,
-                onNavigateToLogin = { navController.navigate(Route.Login) }
+                onNavigateToLogin = onBack
             )
         }
         composable<Route.ForgotPassword> {
@@ -73,7 +77,12 @@ fun TravelingNavHost(
                 isAdmin = appState.isAdmin,
                 onNavigateToRentCar = { navController.navigate(Route.RentCar) },
                 onNavigateToCreateDestination = { navController.navigate(Route.CreateDestination) },
-                onNavigateToDestinationDetail = { id -> navController.navigate(Route.DestinationDetail(id)) }
+                onNavigateToDestinationDetail = { id -> navController.navigate(Route.DestinationDetail(id)) },
+                onLoggedOut = {
+                    navController.navigate(Route.Login) {
+                        popUpTo(navController.graph.id) { inclusive = true }
+                    }
+                }
             )
         }
         composable<Route.RentCar> {

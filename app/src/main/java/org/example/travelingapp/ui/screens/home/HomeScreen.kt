@@ -31,15 +31,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import coil3.compose.AsyncImage
 import org.example.travelingapp.R
 import org.example.travelingapp.domain.entities.Destination
+import org.example.travelingapp.ui.components.DestinationImage
 import org.example.travelingapp.ui.components.TravelEditorialBlock
 import org.example.travelingapp.ui.components.TravelFab
 import org.example.travelingapp.ui.components.TravelHairlineRow
@@ -396,36 +395,6 @@ private fun DestinationRow(destination: Destination, onClick: () -> Unit) {
             text = destination.country.uppercase(),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-/** Renders either a remote URL via Coil or a local drawable via "local:" prefix. */
-@Composable
-private fun DestinationImage(
-    imageUrl: String,
-    contentDescription: String,
-    modifier: Modifier = Modifier
-) {
-    if (imageUrl.isBlank()) return
-    if (imageUrl.startsWith("local:")) {
-        val resName = imageUrl.removePrefix("local:")
-        val context = LocalContext.current
-        val resId = context.resources.getIdentifier(resName, "drawable", context.packageName)
-        if (resId != 0) {
-            Image(
-                painter = painterResource(id = resId),
-                contentDescription = contentDescription,
-                modifier = modifier,
-                contentScale = ContentScale.Crop
-            )
-        }
-    } else {
-        AsyncImage(
-            model = imageUrl,
-            contentDescription = contentDescription,
-            modifier = modifier,
-            contentScale = ContentScale.Crop
         )
     }
 }

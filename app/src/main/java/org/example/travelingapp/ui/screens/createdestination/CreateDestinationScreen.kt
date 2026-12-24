@@ -20,16 +20,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import org.example.travelingapp.R
-import org.example.travelingapp.domain.entities.DestinationCategories
 import org.example.travelingapp.domain.entities.DestinationDraft
+import org.example.travelingapp.ui.components.DestinationForm
 import org.example.travelingapp.ui.components.TravelBannerTone
-import org.example.travelingapp.ui.components.TravelDropdown
 import org.example.travelingapp.ui.components.TravelEditorialBlock
 import org.example.travelingapp.ui.components.TravelInlineBanner
 import org.example.travelingapp.ui.components.TravelLoader
 import org.example.travelingapp.ui.components.TravelPrimaryButton
 import org.example.travelingapp.ui.components.TravelScaffold
-import org.example.travelingapp.ui.components.TravelTextField
 import org.example.travelingapp.ui.components.TravelToolBar
 import org.example.travelingapp.ui.components.TravelVerticalSpacer
 import org.example.travelingapp.ui.theme.Dimens
@@ -78,8 +76,6 @@ private fun CreateDestinationContent(
     onCreate: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val draft = state.draft
-
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -99,37 +95,7 @@ private fun CreateDestinationContent(
         )
         TravelVerticalSpacer(Dimens.spacingLg)
 
-        TravelTextField(
-            value = draft.name,
-            onValueChange = { onDraftChanged(draft.copy(name = it)) },
-            labelRes = R.string.destination_name,
-            leadingIconRes = R.drawable.common_ic_castle
-        )
-        TravelVerticalSpacer(Dimens.spacingSm)
-        TravelTextField(
-            value = draft.country,
-            onValueChange = { onDraftChanged(draft.copy(country = it)) },
-            labelRes = R.string.destination_country
-        )
-        TravelVerticalSpacer(Dimens.spacingSm)
-        TravelDropdown(
-            value = draft.category,
-            labelRes = R.string.destination_category,
-            options = DestinationCategories.all,
-            onSelected = { onDraftChanged(draft.copy(category = it)) }
-        )
-        TravelVerticalSpacer(Dimens.spacingSm)
-        TravelTextField(
-            value = draft.description,
-            onValueChange = { onDraftChanged(draft.copy(description = it)) },
-            labelRes = R.string.destination_description
-        )
-        TravelVerticalSpacer(Dimens.spacingSm)
-        TravelTextField(
-            value = draft.imageUrl,
-            onValueChange = { onDraftChanged(draft.copy(imageUrl = it)) },
-            labelRes = R.string.destination_image_url
-        )
+        DestinationForm(draft = state.draft, onDraftChanged = onDraftChanged)
         TravelVerticalSpacer(Dimens.spacingLg)
 
         if (state.isSaving) {

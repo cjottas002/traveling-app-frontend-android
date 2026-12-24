@@ -9,7 +9,6 @@ import org.example.travelingapp.domain.entities.LoginCredentials
 import org.example.travelingapp.domain.entities.Session
 import org.example.travelingapp.domain.exceptions.RejectedOperationException
 import org.example.travelingapp.domain.usecases.LoginUseCase
-import org.example.travelingapp.domain.usecases.RefreshOnlineTokenUseCase
 import org.example.travelingapp.support.MainDispatcherRule
 import org.example.travelingapp.support.collectEmissions
 import org.example.travelingapp.ui.model.UiMessage
@@ -25,8 +24,7 @@ class LoginViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val login = mockk<LoginUseCase>()
-    private val refreshOnlineToken = mockk<RefreshOnlineTokenUseCase>(relaxed = true)
-    private val viewModel = LoginViewModel(login, refreshOnlineToken)
+    private val viewModel = LoginViewModel(login)
     private val credentials = LoginCredentials("admin", "Admin123!")
 
     @Test
@@ -70,26 +68,13 @@ class LoginViewModelTest {
     }
 
     @Test
-    fun `submit with an online session logs in without refreshing the token`() = runTest {
+    fun `submit logs in with the typed credentials`() = runTest {
         val events = collectEmissions(viewModel.events)
         coEvery { login(credentials) } returns Session("jwt", "admin")
 
         viewModel.submit()
 
         assertEquals(listOf(LoginUiEvent.LoggedIn), events)
-        coVerify(exactly = 0) { refreshOnlineToken() }
-    }
-
-    @Test
-    fun `submit with an offline session logs in although the token refresh fails`() = runTest {
-        val events = collectEmissions(viewModel.events)
-        coEvery { login(credentials) } returns Session(Session.OFFLINE_TOKEN, "admin")
-        coEvery { refreshOnlineToken() } throws RuntimeException("offline")
-
-        viewModel.submit()
-
-        assertEquals(listOf(LoginUiEvent.LoggedIn), events)
-        coVerify { refreshOnlineToken() }
     }
 
     @Test

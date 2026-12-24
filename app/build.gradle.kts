@@ -186,6 +186,7 @@ val jacocoExclusions = listOf(
     "**/data/local/*DataStore*.*",
     "**/data/local/AppDatabase*.*",
     "**/data/local/DatabaseSeeder*.*",
+    "**/data/local/Migration*.*",
     "**/data/local/daos/**",
     "**/data/remote/network/AndroidNetworkChecker*.*"
 )

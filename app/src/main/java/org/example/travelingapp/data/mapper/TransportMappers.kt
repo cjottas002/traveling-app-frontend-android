@@ -6,7 +6,7 @@ import org.example.travelingapp.domain.entities.Transport
 fun TransportEntity.toTransport() : Transport {
     return Transport(
         name = this.name,
-        imageRes = this.imageRes,
+        mode = this.mode,
         price = this.price
     )
 }

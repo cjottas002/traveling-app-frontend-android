@@ -47,6 +47,14 @@ class SessionDataStore @Inject constructor(
         }
     }
 
+    override suspend fun clearSession() {
+        context.authDataStore.edit { prefs ->
+            prefs.remove(KEY_AUTH_TOKEN)
+            prefs.remove(KEY_USER_ROLE)
+            prefs.remove(KEY_USERNAME)
+        }
+    }
+
     private companion object {
         val KEY_AUTH_TOKEN = stringPreferencesKey("KEY_AUTH_TOKEN")
         val KEY_USER_ROLE = stringPreferencesKey("KEY_USER_ROLE")

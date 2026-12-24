@@ -9,6 +9,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import org.example.travelingapp.data.local.AppDatabase
 import org.example.travelingapp.data.local.DatabaseSeeder
+import org.example.travelingapp.data.local.Migration4To5
 import org.example.travelingapp.data.local.daos.DestinationDao
 import org.example.travelingapp.data.local.daos.PendingOperationDao
 import org.example.travelingapp.data.local.daos.TransportDao
@@ -22,8 +23,10 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext appContext: Context): AppDatabase {
+        val seeder = DatabaseSeeder()
         return Room.databaseBuilder(appContext, AppDatabase::class.java, "traveling.db")
-            .addCallback(DatabaseSeeder())
+            .addCallback(seeder)
+            .addMigrations(Migration4To5(seeder))
             .fallbackToDestructiveMigration(true)
             .build()
     }

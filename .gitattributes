@@ -1,0 +1,36 @@
+# Texto en LF y scripts nativos de Windows en CRLF.
+* text=auto eol=lf
+*.sh text eol=lf
+gradlew text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.md diff=markdown
+
+# Binarios sin conversión de finales de línea.
+*.7z binary
+*.avif binary
+*.bmp binary
+*.gif binary
+*.gz binary
+*.ico binary
+*.jpeg binary
+*.jpg binary
+*.otf binary
+*.pdf binary
+*.png binary
+*.tar binary
+*.ttf binary
+*.webp binary
+*.zip binary
+
+# Código y binarios de Android.
+*.kt text eol=lf diff=kotlin
+*.kts text eol=lf diff=kotlin
+*.aab binary
+*.aar binary
+*.apk binary
+*.jar binary
+*.jks binary
+*.keystore binary
+*.so binary

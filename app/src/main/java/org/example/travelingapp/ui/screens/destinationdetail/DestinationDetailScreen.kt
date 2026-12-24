@@ -1,7 +1,6 @@
 package org.example.travelingapp.ui.screens.destinationdetail
 
 import android.widget.Toast
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,25 +26,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import coil3.compose.AsyncImage
 import org.example.travelingapp.R
-import org.example.travelingapp.domain.entities.DestinationCategories
 import org.example.travelingapp.domain.entities.DestinationDraft
+import org.example.travelingapp.ui.components.DestinationForm
+import org.example.travelingapp.ui.components.DestinationImage
 import org.example.travelingapp.ui.components.TravelDialog
-import org.example.travelingapp.ui.components.TravelDropdown
 import org.example.travelingapp.ui.components.TravelIconButton
 import org.example.travelingapp.ui.components.TravelLoader
 import org.example.travelingapp.ui.components.TravelPrimaryButton
 import org.example.travelingapp.ui.components.TravelScaffold
 import org.example.travelingapp.ui.components.TravelSecondaryButton
 import org.example.travelingapp.ui.components.TravelText
-import org.example.travelingapp.ui.components.TravelTextField
 import org.example.travelingapp.ui.components.TravelToolBar
 import org.example.travelingapp.ui.components.TravelVerticalSpacer
 import org.example.travelingapp.ui.theme.Dimens
@@ -84,7 +79,7 @@ fun DestinationDetailScreen(destinationId: String, isAdmin: Boolean, onBack: () 
                 if (isAdmin && !state.isEditing) {
                     TravelIconButton(
                         imageVector = Icons.Filled.Delete,
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.delete_destination),
                         iconTint = MaterialTheme.colorScheme.secondary,
                         onClick = { showDeleteDialog = true }
                     )
@@ -254,36 +249,7 @@ private fun DestinationEditContent(
 ) {
     DestinationHeroImage(imageUrl = draft.imageUrl, contentDescription = draft.name)
     TravelVerticalSpacer(Dimens.spacingLg)
-    TravelTextField(
-        value = draft.name,
-        onValueChange = { onDraftChanged(draft.copy(name = it)) },
-        labelRes = R.string.destination_name
-    )
-    TravelVerticalSpacer(Dimens.spacingSm)
-    TravelTextField(
-        value = draft.country,
-        onValueChange = { onDraftChanged(draft.copy(country = it)) },
-        labelRes = R.string.destination_country
-    )
-    TravelVerticalSpacer(Dimens.spacingSm)
-    TravelDropdown(
-        value = draft.category,
-        labelRes = R.string.destination_category,
-        options = DestinationCategories.all,
-        onSelected = { onDraftChanged(draft.copy(category = it)) }
-    )
-    TravelVerticalSpacer(Dimens.spacingSm)
-    TravelTextField(
-        value = draft.description,
-        onValueChange = { onDraftChanged(draft.copy(description = it)) },
-        labelRes = R.string.destination_description
-    )
-    TravelVerticalSpacer(Dimens.spacingSm)
-    TravelTextField(
-        value = draft.imageUrl,
-        onValueChange = { onDraftChanged(draft.copy(imageUrl = it)) },
-        labelRes = R.string.destination_image_url
-    )
+    DestinationForm(draft = draft, onDraftChanged = onDraftChanged)
     TravelVerticalSpacer(Dimens.spacingLg)
 
     Row(
@@ -307,31 +273,13 @@ private fun DestinationEditContent(
 @Composable
 private fun DestinationHeroImage(imageUrl: String, contentDescription: String) {
     if (imageUrl.isBlank()) return
-
-    val context = LocalContext.current
-    val modifier = Modifier
-        .fillMaxWidth()
-        .height(Dimens.cardImageHeight)
-        .clip(RoundedCornerShape(Dimens.radiusSm))
-        .background(MaterialTheme.colorScheme.surfaceVariant)
-
-    if (imageUrl.startsWith("local:")) {
-        val resName = imageUrl.removePrefix("local:")
-        val resId = context.resources.getIdentifier(resName, "drawable", context.packageName)
-        if (resId != 0) {
-            Image(
-                painter = painterResource(id = resId),
-                contentDescription = contentDescription,
-                modifier = modifier,
-                contentScale = ContentScale.Crop
-            )
-        }
-    } else {
-        AsyncImage(
-            model = imageUrl,
-            contentDescription = contentDescription,
-            modifier = modifier,
-            contentScale = ContentScale.Crop
-        )
-    }
+    DestinationImage(
+        imageUrl = imageUrl,
+        contentDescription = contentDescription,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(Dimens.cardImageHeight)
+            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+    )
 }

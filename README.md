@@ -34,12 +34,12 @@ Arquitectura: **un unico modulo `:app` organizado por capas** (`data`, `di`, `do
 app/src/main/java/org/example/travelingapp/
 ├── MainActivity.kt, TravelingApp.kt
 ├── data/
-│   ├── local/            # Room (AppDatabase, daos, entities, DatabaseSeeder), DataStore y PasswordHasher
+│   ├── local/            # Room (AppDatabase, daos, entities, DatabaseSeeder, migraciones), DataStore y PasswordHasher
 │   ├── mapper/           # Conversion entre DTOs, entidades de Room y entidades de dominio
 │   ├── remote/
 │   │   ├── api/          # Interfaces de Retrofit
 │   │   ├── dto/          # Peticiones y respuestas, agrupadas por funcionalidad
-│   │   └── network/      # AndroidNetworkChecker y TokenAuthenticator
+│   │   └── network/      # AndroidNetworkChecker, TokenInterceptor y TokenAuthenticator
 │   ├── repository/       # Implementaciones de los repositorios
 │   └── sync/             # SyncManager y SyncWorker (outbox)
 ├── di/                   # NetworkModule, DatabaseModule, RepositoryModule
@@ -93,6 +93,7 @@ En `app/src/main/java/.../ui/components/` viven los wrappers que las pantallas d
 - Texto y entradas: `TravelText`, `TravelTextField`, `TravelDropdown`, `TravelCheckbox`, `TravelFilterChip`
 - Estructura: `TravelScaffold`, `TravelToolBar`, `TravelBottomBar`, `TravelHairlineRow`, `TravelVerticalSpacer`
 - Contenido: `TravelEditorialBlock`, `TravelBrandMark`, `TravelPagerIndicator`
+- Destinos: `DestinationForm`, comun a la creacion y la edicion, y `DestinationImage`
 - Estado y avisos: `TravelLoader`, `TravelEmptyState`, `TravelInlineBanner`, `TravelDialog`
 
 Cada wrapper consume tokens centralizados de `ui/theme/Dimens.kt` (espaciado, radios, tamaños) y la paleta de `ui/theme/Color.kt`. La regla es: **si necesitas un componente nuevo, primero se crea el wrapper con su `@Preview` y despues se usa en la pantalla**.
@@ -115,7 +116,9 @@ La pantalla de perfil muestra los cambios pendientes y, mediante `NetworkChecker
 - Login y registro contra la API via `AccountApi`.
 - Token persistido en DataStore (`SessionDataStore`).
 - Roles: `Admin`, que puede crear, editar y borrar destinos, y `Customer`, que solo los consulta.
+- `TokenInterceptor` añade el token a las peticiones que lo necesitan.
 - El token caducado se renueva solo (`TokenAuthenticator`), con las credenciales del ultimo login, que se guardan unicamente en memoria.
+- Cerrar sesion, desde el perfil, borra el token y esas credenciales. Los cambios pendientes siguen en cola.
 - `PasswordHasher` (`data/local`) guarda el hash de la password para poder entrar sin conexion.
 
 ## Navegacion

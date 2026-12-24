@@ -5,7 +5,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import org.example.travelingapp.R
+import org.example.travelingapp.domain.entities.TransportMode
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -26,7 +26,8 @@ class DatabaseSeederTest {
 
     @Test
     fun onCreate_insertsTheInitialData() = withDatabase { database ->
-        assertEquals(6, database.transportDao().getAllTransports().first().size)
+        val transports = database.transportDao().getAllTransports().first()
+        TransportMode.entries.forEach { mode -> assertEquals(2, transports.count { it.mode == mode }) }
         assertEquals(
             setOf("Playa de Cancún", "Alpes Suizos"),
             database.destinationDao().getAll().first().map { it.name }.toSet()
@@ -34,20 +35,6 @@ class DatabaseSeederTest {
         val admin = database.userDao().getUserByUsername("admin")
         assertEquals("Admin", admin?.role)
         assertTrue(PasswordHasher.verify("Admin123!", admin?.passwordHash.orEmpty()))
-    }
-
-    @Test
-    fun onOpen_repairsTheImagesStoredByAnotherBuild() {
-        withDatabase { database ->
-            database.openHelper.writableDatabase.execSQL("UPDATE transports SET imageRes = -1")
-        }
-
-        withDatabase { database ->
-            val images = database.transportDao().getAllTransports().first().associate { it.name to it.imageRes }
-            assertEquals(6, images.size)
-            assertEquals(R.drawable.pestania1_bus, images["Bus Fes -> Chefchaouen"])
-            assertEquals(R.drawable.ic_transport_train, images["Train Rabat -> Fes"])
-        }
     }
 
     private fun withDatabase(block: suspend (AppDatabase) -> Unit) {

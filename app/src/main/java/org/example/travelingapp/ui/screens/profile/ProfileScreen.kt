@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -40,6 +41,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import org.example.travelingapp.R
 import org.example.travelingapp.ui.components.TravelEditorialBlock
 import org.example.travelingapp.ui.components.TravelHairlineRow
+import org.example.travelingapp.ui.components.TravelSecondaryButton
 import org.example.travelingapp.ui.components.TravelVerticalSpacer
 import org.example.travelingapp.ui.theme.Alpha
 import org.example.travelingapp.ui.theme.Dimens
@@ -48,14 +50,25 @@ import org.example.travelingapp.ui.theme.TravelMonoFamily
 import org.example.travelingapp.ui.theme.TravelingAppTheme
 
 @Composable
-fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
+fun ProfileScreen(
+    onLoggedOut: () -> Unit,
+    viewModel: ProfileViewModel = hiltViewModel()
+) {
     val state by viewModel.state.collectAsState()
 
-    ProfileContent(state = state)
+    LaunchedEffect(Unit) {
+        viewModel.events.collect { event ->
+            when (event) {
+                ProfileUiEvent.LoggedOut -> onLoggedOut()
+            }
+        }
+    }
+
+    ProfileContent(state = state, onLogout = viewModel::onLogout)
 }
 
 @Composable
-private fun ProfileContent(state: ProfileUiState) {
+internal fun ProfileContent(state: ProfileUiState, onLogout: () -> Unit) {
     val displayName = state.username.toDisplayName(stringResource(R.string.profile_guest_name))
     val roleLabel = state.role?.takeIf { it.isNotBlank() } ?: stringResource(R.string.profile_role_fallback)
 
@@ -125,6 +138,14 @@ private fun ProfileContent(state: ProfileUiState) {
                 icon = Icons.Filled.CreditCard,
                 titleRes = R.string.profile_payments_title,
                 meta = stringResource(R.string.profile_payments_meta)
+            )
+            TravelVerticalSpacer(Dimens.sectionSpacing)
+        }
+
+        item {
+            TravelSecondaryButton(
+                textRes = R.string.profile_logout,
+                onClick = onLogout
             )
         }
 
@@ -411,7 +432,8 @@ private fun ProfileContentPreview() {
                 role = "Admin",
                 pendingOperations = 0,
                 isOnline = true
-            )
+            ),
+            onLogout = {}
         )
     }
 }
@@ -426,7 +448,8 @@ private fun ProfilePendingContentPreview() {
                 role = "Admin",
                 pendingOperations = 3,
                 isOnline = true
-            )
+            ),
+            onLogout = {}
         )
     }
 }
@@ -441,7 +464,8 @@ private fun ProfileOfflineContentPreview() {
                 role = "Admin",
                 pendingOperations = 2,
                 isOnline = false
-            )
+            ),
+            onLogout = {}
         )
     }
 }

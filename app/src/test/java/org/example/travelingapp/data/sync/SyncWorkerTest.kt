@@ -3,6 +3,7 @@ package org.example.travelingapp.data.sync
 import androidx.work.ListenableWorker.Result
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.coVerifyOrder
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import okhttp3.ResponseBody.Companion.toResponseBody
@@ -32,7 +33,6 @@ class SyncWorkerTest {
 
     @Before
     fun setUp() {
-        coEvery { sessionRepository.fetchToken() } returns "jwt"
         coEvery { sessionRepository.hasOnlineSession() } returns true
     }
 
@@ -46,15 +46,15 @@ class SyncWorkerTest {
         )
         coEvery {
             destinationApi.createDestination(
-                "Bearer jwt", CreateDestinationRequest("d-1", "Atlas", "", "Morocco", "", "mountain")
+                CreateDestinationRequest("d-1", "Atlas", "", "Morocco", "", "mountain")
             )
         } returns Response.success(DestinationResponse())
         coEvery {
             destinationApi.updateDestination(
-                "Bearer jwt", UpdateDestinationRequest("d-1", "Atlas", "", "Morocco", "", "mountain")
+                UpdateDestinationRequest("d-1", "Atlas", "", "Morocco", "", "mountain")
             )
         } returns Response.success(DestinationResponse())
-        coEvery { destinationApi.deleteDestination("Bearer jwt", "d-1") } returns Response.success(DestinationResponse())
+        coEvery { destinationApi.deleteDestination("d-1") } returns Response.success(DestinationResponse())
 
         val result = worker.doWork()
 
@@ -72,13 +72,13 @@ class SyncWorkerTest {
     @Test
     fun `retries and keeps the operation when the API rejects it`() = runTest {
         coEvery { pendingOperationDao.getAll() } returns listOf(operation(1, "DELETE"), operation(2, "DELETE"))
-        coEvery { destinationApi.deleteDestination(any(), any()) } returns Response.error(500, "".toResponseBody())
+        coEvery { destinationApi.deleteDestination(any()) } returns Response.error(500, "".toResponseBody())
 
         val result = worker.doWork()
 
         assertEquals(Result.retry(), result)
         coVerify(exactly = 0) { pendingOperationDao.deleteById(any()) }
-        coVerify(exactly = 1) { destinationApi.deleteDestination(any(), any()) }
+        coVerify(exactly = 1) { destinationApi.deleteDestination(any()) }
     }
 
     @Test
@@ -88,9 +88,9 @@ class SyncWorkerTest {
             operation(2, "UPDATE", """{"id":"d-1","name":"","description":"","country":"","imageUrl":"","category":""}"""),
             operation(3, "DELETE", entityId = "d-3"),
         )
-        coEvery { destinationApi.deleteDestination(any(), "d-1") } returns Response.error(404, "".toResponseBody())
-        coEvery { destinationApi.updateDestination(any(), any()) } returns Response.error(400, "".toResponseBody())
-        coEvery { destinationApi.deleteDestination(any(), "d-3") } returns Response.success(DestinationResponse())
+        coEvery { destinationApi.deleteDestination("d-1") } returns Response.error(404, "".toResponseBody())
+        coEvery { destinationApi.updateDestination(any()) } returns Response.error(400, "".toResponseBody())
+        coEvery { destinationApi.deleteDestination("d-3") } returns Response.success(DestinationResponse())
 
         val result = worker.doWork()
 
@@ -103,7 +103,7 @@ class SyncWorkerTest {
         coEvery { pendingOperationDao.getAll() } returns listOf(operation(1, "DELETE"))
 
         listOf(401, 403, 408, 429).forEach { code ->
-            coEvery { destinationApi.deleteDestination(any(), any()) } returns Response.error(code, "".toResponseBody())
+            coEvery { destinationApi.deleteDestination(any()) } returns Response.error(code, "".toResponseBody())
             assertEquals(Result.retry(), worker.doWork())
         }
 
@@ -113,7 +113,7 @@ class SyncWorkerTest {
     @Test
     fun `retries when the connection fails`() = runTest {
         coEvery { pendingOperationDao.getAll() } returns listOf(operation(1, "DELETE"))
-        coEvery { destinationApi.deleteDestination(any(), any()) } throws RuntimeException("timeout")
+        coEvery { destinationApi.deleteDestination(any()) } throws RuntimeException("timeout")
 
         assertEquals(Result.retry(), worker.doWork())
     }
@@ -128,19 +128,20 @@ class SyncWorkerTest {
 
     @Test
     fun `gets a token before sending when the session is offline`() = runTest {
-        coEvery { sessionRepository.hasOnlineSession() } returns false
-        coEvery { sessionRepository.fetchToken() } returns "offline-session"
-        coEvery { refreshOnlineToken() } coAnswers { coEvery { sessionRepository.fetchToken() } returns "new" }
+        coEvery { sessionRepository.hasOnlineSession() } returnsMany listOf(false, true)
         coEvery { pendingOperationDao.getAll() } returns listOf(operation(1, "DELETE"))
-        coEvery { destinationApi.deleteDestination("Bearer new", "d-1") } returns Response.success(DestinationResponse())
+        coEvery { destinationApi.deleteDestination("d-1") } returns Response.success(DestinationResponse())
 
         assertEquals(Result.success(), worker.doWork())
+        coVerifyOrder {
+            refreshOnlineToken()
+            destinationApi.deleteDestination("d-1")
+        }
     }
 
     @Test
     fun `keeps the queue when the token cannot be obtained`() = runTest {
         coEvery { sessionRepository.hasOnlineSession() } returns false
-        coEvery { sessionRepository.fetchToken() } returns "offline-session"
         coEvery { refreshOnlineToken() } throws OfflineSessionException()
 
         assertEquals(Result.retry(), worker.doWork())

@@ -6,6 +6,8 @@
     <string name="login">Log in</string>
     <string name="skip">Skip</string>
     <string name="content_description_go_back">Go back</string>
+    <string name="content_description_show_password">Show password</string>
+    <string name="content_description_hide_password">Hide password</string>
 
     <!-- CTA específico de onboarding (slide 1) -->
     <string name="onboarding_get_started">Empezar</string>
@@ -155,6 +157,7 @@
     <string name="profile_notifications_meta">Travel alerts</string>
     <string name="profile_payments_title">Payment methods</string>
     <string name="profile_payments_meta">Pending setup</string>
+    <string name="profile_logout">Log out</string>
     <string name="rent_a_car">Car rental</string>
     <string name="rentcar_kicker">Drive</string>
     <string name="rentcar_title">Choose your</string>

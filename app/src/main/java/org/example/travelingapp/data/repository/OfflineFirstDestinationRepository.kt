@@ -17,7 +17,6 @@ import org.example.travelingapp.data.sync.SyncManager
 import org.example.travelingapp.domain.entities.Destination
 import org.example.travelingapp.domain.entities.DestinationDraft
 import org.example.travelingapp.domain.repositories.DestinationRepository
-import org.example.travelingapp.domain.repositories.SessionRepository
 import retrofit2.HttpException
 import java.util.UUID
 import javax.inject.Inject
@@ -26,7 +25,6 @@ import javax.inject.Inject
 class OfflineFirstDestinationRepository @Inject constructor(
     private val api: DestinationApi,
     private val destinationDao: DestinationDao,
-    private val sessionRepository: SessionRepository,
     private val syncManager: SyncManager,
 ) : DestinationRepository {
 
@@ -40,7 +38,7 @@ class OfflineFirstDestinationRepository @Inject constructor(
         val hasPendingChanges = id in syncManager.pendingEntityIds(ENTITY_TYPE)
         if (hasPendingChanges) return null
 
-        val response = api.getDestinationById(bearerToken(), id).body() ?: return null
+        val response = api.getDestinationById(id).body() ?: return null
         return response.data?.takeIf { response.success }?.toDomain()
     }
 
@@ -83,11 +81,9 @@ class OfflineFirstDestinationRepository @Inject constructor(
 
     private suspend fun fetchPage(pageIndex: Int): DestinationListResponse {
         val request = FrameworkRequest(pageIndex = pageIndex, pageSize = SYNC_PAGE_SIZE, orderBy = "Id")
-        val response = api.getDestinations(bearerToken(), request.toQueryMap())
+        val response = api.getDestinations(request.toQueryMap())
         return response.body() ?: throw HttpException(response)
     }
-
-    private suspend fun bearerToken(): String = "Bearer ${sessionRepository.fetchToken().orEmpty()}"
 
     private companion object {
         const val ENTITY_TYPE = "Destination"

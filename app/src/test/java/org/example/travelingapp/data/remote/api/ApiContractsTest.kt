@@ -157,10 +157,10 @@ class ApiContractsTest {
     }
 
     @Test
-    fun destinationList_contract_headerQueryAndParsing() = runBlocking {
+    fun destinationList_contract_queryAndParsing() = runBlocking {
         enqueue("""{"data":[{"id":"d-1","name":"Atlas","createdAt":1,"updatedAt":2}],"count":12,"errors":[],"success":true}""")
 
-        val response = destinationApi.getDestinations(TOKEN, mapOf("pageIndex" to "2", "orderBy" to "Id"))
+        val response = destinationApi.getDestinations(mapOf("pageIndex" to "2", "orderBy" to "Id"))
 
         assertRequest("GET", "/api/Destination/List?pageIndex=2&orderBy=Id")
         assertEquals("Atlas", response.body()?.data?.single()?.name)
@@ -171,7 +171,7 @@ class ApiContractsTest {
     fun destinationGetById_contract_pathAndParsing() = runBlocking {
         enqueue("""{"data":{"id":"d-1","name":"Atlas","createdAt":1,"updatedAt":2},"count":1,"errors":[],"success":true}""")
 
-        val response = destinationApi.getDestinationById(TOKEN, "d-1")
+        val response = destinationApi.getDestinationById("d-1")
 
         assertRequest("GET", "/api/Destination/GetById/d-1")
         assertEquals("Atlas", response.body()?.data?.name)
@@ -181,7 +181,7 @@ class ApiContractsTest {
     fun destinationCreate_contract_sendsTheIdOfTheClient() = runBlocking {
         enqueue("{}")
 
-        destinationApi.createDestination(TOKEN, CreateDestinationRequest("d-1", "Atlas", "", "Morocco", "", "mountain"))
+        destinationApi.createDestination(CreateDestinationRequest("d-1", "Atlas", "", "Morocco", "", "mountain"))
 
         assertRequest(
             "POST", "/api/Destination/Create",
@@ -193,7 +193,7 @@ class ApiContractsTest {
     fun destinationUpdate_contract_methodPathAndBody() = runBlocking {
         enqueue("{}")
 
-        destinationApi.updateDestination(TOKEN, UpdateDestinationRequest("d-1", "Atlas", "", "Morocco", "", "mountain"))
+        destinationApi.updateDestination(UpdateDestinationRequest("d-1", "Atlas", "", "Morocco", "", "mountain"))
 
         assertRequest(
             "PUT", "/api/Destination/Update",
@@ -205,7 +205,7 @@ class ApiContractsTest {
     fun destinationDelete_contract_methodAndPath() = runBlocking {
         enqueue("{}")
 
-        destinationApi.deleteDestination(TOKEN, "d-1")
+        destinationApi.deleteDestination("d-1")
 
         assertRequest("DELETE", "/api/Destination/Delete/d-1")
     }
@@ -216,11 +216,6 @@ class ApiContractsTest {
         val request = server.takeRequest()
         assertEquals(method, request.method)
         assertEquals(path, request.path)
-        assertEquals(TOKEN, request.getHeader("Authorization"))
         assertEquals(body, request.body.readUtf8())
-    }
-
-    private companion object {
-        const val TOKEN = "Bearer token-1"
     }
 }

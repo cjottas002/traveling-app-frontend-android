@@ -39,7 +39,7 @@ class SyncWorker @AssistedInject constructor(
     private val gson = Gson()
 
     override suspend fun doWork(): Result {
-        val bearer = ensureValidToken() ?: run {
+        if (!ensureOnlineSession()) {
             Log.w(TAG, "Could not obtain valid token, retrying later")
             return Result.retry()
         }
@@ -55,7 +55,7 @@ class SyncWorker @AssistedInject constructor(
 
         for (op in operations) {
             val success = when (op.entityType) {
-                "Destination" -> processDestinationOperation(op.operationType, op.entityId, op.payload, bearer)
+                "Destination" -> processDestinationOperation(op.operationType, op.entityId, op.payload)
                 else -> {
                     Log.w(TAG, "Unknown entity type: ${op.entityType}")
                     true
@@ -75,31 +75,30 @@ class SyncWorker @AssistedInject constructor(
         return Result.success()
     }
 
-    private suspend fun ensureValidToken(): String? {
-        if (!sessionRepository.hasOnlineSession()) {
-            runCatching { refreshOnlineToken() }.onFailure { Log.w(TAG, "Token refresh failed: ${it.message}") }
-        }
-        return sessionRepository.fetchToken()?.takeIf { it != Session.OFFLINE_TOKEN }?.let { "Bearer $it" }
+    private suspend fun ensureOnlineSession(): Boolean {
+        if (sessionRepository.hasOnlineSession()) return true
+
+        runCatching { refreshOnlineToken() }.onFailure { Log.w(TAG, "Token refresh failed: ${it.message}") }
+        return sessionRepository.hasOnlineSession()
     }
 
     private suspend fun processDestinationOperation(
         operationType: String,
         entityId: String,
-        payload: String,
-        token: String
+        payload: String
     ): Boolean {
         return try {
             when (operationType) {
                 "CREATE" -> {
                     val request = gson.fromJson(payload, CreateDestinationRequest::class.java).copy(id = entityId)
-                    destinationApi.createDestination(token, request).isSettled()
+                    destinationApi.createDestination(request).isSettled()
                 }
                 "UPDATE" -> {
                     val request = gson.fromJson(payload, UpdateDestinationRequest::class.java)
-                    destinationApi.updateDestination(token, request).isSettled()
+                    destinationApi.updateDestination(request).isSettled()
                 }
                 "DELETE" -> {
-                    destinationApi.deleteDestination(token, entityId).isSettled()
+                    destinationApi.deleteDestination(entityId).isSettled()
                 }
                 else -> true
             }

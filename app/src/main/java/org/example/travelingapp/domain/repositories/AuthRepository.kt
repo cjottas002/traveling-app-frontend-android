@@ -11,5 +11,8 @@ interface AuthRepository {
     /** Logs in to the API with the credentials of the last login; null when the app has restarted since then. */
     suspend fun renewSession(): Session?
 
+    /** From then on, [renewSession] has nothing to renew. Offline login still works. */
+    fun forgetLastLogin()
+
     suspend fun register(credentials: LoginCredentials)
 }

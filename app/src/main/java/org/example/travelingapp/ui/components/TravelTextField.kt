@@ -62,7 +62,9 @@ fun TravelTextField(
                     painter = painterResource(
                         id = if (passwordVisible) R.drawable.ic_visibility else R.drawable.ic_visibility_off
                     ),
-                    contentDescription = null,
+                    contentDescription = stringResource(
+                        if (passwordVisible) R.string.content_description_hide_password else R.string.content_description_show_password
+                    ),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.clickable { passwordVisible = !passwordVisible }
                 )

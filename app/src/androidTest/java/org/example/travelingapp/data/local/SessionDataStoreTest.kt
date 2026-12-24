@@ -37,4 +37,15 @@ class SessionDataStoreTest {
         assertEquals("customer1", sessionDataStore.username.first())
         assertNull(sessionDataStore.role.first())
     }
+
+    @Test
+    fun clearSession_leavesNothingOfTheUser() = runBlocking {
+        sessionDataStore.saveSession(Session("jwt", "admin", "Admin"))
+
+        sessionDataStore.clearSession()
+
+        assertNull(sessionDataStore.fetchToken())
+        assertNull(sessionDataStore.fetchUsername())
+        assertNull(sessionDataStore.role.first())
+    }
 }

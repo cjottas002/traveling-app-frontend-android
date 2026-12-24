@@ -199,7 +199,7 @@ private fun Header(onBackClicked: () -> Unit) {
     ) {
         TravelIconButton(
             iconRes = R.drawable.ic_arrow_back,
-            contentDescription = null,
+            contentDescription = stringResource(R.string.content_description_go_back),
             iconTint = MaterialTheme.colorScheme.onBackground,
             onClick = onBackClicked
         )

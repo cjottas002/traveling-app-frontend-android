@@ -81,7 +81,7 @@ private fun RentCarHeader(onBackClicked: () -> Unit) {
     ) {
         TravelIconButton(
             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-            contentDescription = null,
+            contentDescription = stringResource(R.string.content_description_go_back),
             iconTint = MaterialTheme.colorScheme.onBackground,
             onClick = onBackClicked
         )

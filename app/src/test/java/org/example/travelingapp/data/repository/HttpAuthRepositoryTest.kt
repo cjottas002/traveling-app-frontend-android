@@ -73,6 +73,16 @@ class HttpAuthRepositoryTest {
     }
 
     @Test
+    fun `renewSession has nothing to repeat after logging out`() = runTest {
+        coEvery { userDao.getUserByUsername("admin") } returns user(passwordHash = PasswordHasher.hash("Admin123!"))
+        repository.loginOffline(credentials)
+
+        repository.forgetLastLogin()
+
+        assertNull(repository.renewSession())
+    }
+
+    @Test
     fun `renewSession has nothing to repeat after a rejected login`() = runTest {
         coEvery { api.login(any()) } returns Response.error(401, errorBody("Wrong"))
         runCatching { repository.login(credentials) }

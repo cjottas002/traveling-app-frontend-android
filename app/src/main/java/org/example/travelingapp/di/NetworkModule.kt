@@ -9,6 +9,7 @@ import org.example.travelingapp.data.remote.api.AccountApi
 import org.example.travelingapp.data.remote.api.DestinationApi
 import org.example.travelingapp.data.remote.api.HotelApi
 import org.example.travelingapp.data.remote.network.TokenAuthenticator
+import org.example.travelingapp.data.remote.network.TokenInterceptor
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -27,12 +28,16 @@ object NetworkModule {
         return backendRetrofit(backendClient().build())
     }
 
-    /** Renews expired tokens. The account API does not use it, since renewing a token calls that API. */
+    /** Sends the token of the session and renews it when it expires. The account API does not use it, since renewing a token calls that API. */
     @Provides
     @Singleton
     @Named("AuthenticatedRetrofit")
-    fun provideAuthenticatedRetrofit(tokenAuthenticator: TokenAuthenticator): Retrofit {
-        return backendRetrofit(backendClient().authenticator(tokenAuthenticator).build())
+    fun provideAuthenticatedRetrofit(tokenInterceptor: TokenInterceptor, tokenAuthenticator: TokenAuthenticator): Retrofit {
+        val client = backendClient()
+            .addInterceptor(tokenInterceptor)
+            .authenticator(tokenAuthenticator)
+            .build()
+        return backendRetrofit(client)
     }
 
     @Provides
